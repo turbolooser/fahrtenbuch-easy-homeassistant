@@ -7,7 +7,7 @@ Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offen
 letzte Fahrt), Langzeitstatistik der Kilometer und ein fertiges Dashboard „Fahrtenbuch Easy“ in der Seitenleiste
 mit den Reitern Übersicht, Fahrten, Fahrzeuge, Steuer und Einstellungen.
 
-**Pro-Funktion.** Die Kopplung mit Home Assistant ist eine Pro-Funktion der App Fahrtenbuch Easy. Sie ist bereits eingebaut und noch nicht für alle freigeschaltet; sobald Fahrtenbuch Easy Pro angeboten wird, funktioniert die Integration nur zusammen mit der Pro-Version der App.
+**In der App enthalten.** Die Kopplung steht in Fahrtenbuch Easy ab Version 1.2.0 unter Einstellungen → Verbindungen → Home Assistant.
 
 **Funktioniert nur mit der App Fahrtenbuch Easy.** Die Integration nimmt ausschließlich Daten an, die von
 der App mit dem gemeinsamen Schlüssel signiert sind. Infoseite der App: https://pillionapps.de/fahrtenbuch/
@@ -104,6 +104,10 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 
 ## Änderungen
 
+### 0.4.1
+
+- Anleitung: Kopplung ist Teil der App ab Version 1.2.0.
+
 ### 0.4.0
 
 - **Standortverlauf speichern** lässt sich jetzt auch in der App umschalten; App und Home Assistant zeigen denselben
@@ -136,7 +140,7 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 
 ### 0.1.1
 
-- Spiegel ins öffentliche Repository, Hinweis Pro-Funktion, Knöpfe für die Installation.
+- Spiegel ins öffentliche Repository, Knöpfe für die Installation.
 
 ### 0.1.0
 
@@ -163,7 +167,7 @@ This integration brings the trips of the **Fahrtenbuch Easy** app (iOS and Andro
 Assistant instance: sensors (km per year and month, business share, open purposes, work days, last trip),
 long-term statistics of the kilometres and a ready-made dashboard.
 
-**Pro feature.** Pairing with Home Assistant is a Pro feature of the Fahrtenbuch Easy app. It is already built in but not yet unlocked for everyone; once Fahrtenbuch Easy Pro is available, the integration works only together with the Pro version of the app.
+**Included in the app.** Pairing is available in Fahrtenbuch Easy from version 1.2.0 under Settings → Connections → Home Assistant.
 
 **Works only with the Fahrtenbuch Easy app.** The integration accepts only data signed by the app with the
 shared key. App page: https://pillionapps.de/fahrtenbuch/
@@ -223,6 +227,10 @@ everything). There is deliberately no export.
 
 ## Changelog
 
+### 0.4.1
+
+- Instructions: pairing is part of the app from version 1.2.0.
+
 ### 0.4.0
 
 - **Store location history** can now also be switched in the app; the app and Home Assistant show the same value.
@@ -255,7 +263,7 @@ everything). There is deliberately no export.
 
 ### 0.1.1
 
-- Mirror to the public repository, Pro notice, installation buttons.
+- Mirror to the public repository, installation buttons.
 
 ### 0.1.0
 
