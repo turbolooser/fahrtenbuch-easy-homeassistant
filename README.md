@@ -116,6 +116,8 @@ shared key. App page: https://pillionapps.de/fahrtenbuch/
 
 ## Install in two clicks
 
+Requirement: Home Assistant 2026.10 or newer.
+
 **1. Open in Home Assistant and download** (opens the repository in your instance's Marketplace; click “Download”, then restart Home Assistant):
 
 [![Open in your Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration)
