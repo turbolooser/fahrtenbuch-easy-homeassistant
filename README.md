@@ -1,6 +1,6 @@
 # Fahrtenbuch Easy für Home Assistant
 
-[![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration) [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
+[![Im Marketplace öffnen](https://img.shields.io/badge/Im%20Marketplace-%C3%B6ffnen-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration) [![Integration hinzufügen](https://img.shields.io/badge/Integration-hinzuf%C3%BCgen-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
 
 Diese Integration holt die Fahrten der App **Fahrtenbuch Easy** (iOS und Android) in die **eigene**
 Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offene Zwecke, Arbeitstage,
@@ -16,11 +16,11 @@ der App mit dem gemeinsamen Schlüssel signiert sind. Infoseite der App: https:/
 
 **1. In Home Assistant öffnen und herunterladen** (öffnet das Repository direkt im Marketplace deiner Instanz; dort „Herunterladen“, danach Home Assistant neu starten):
 
-[![Im Marketplace deiner Home-Assistant-Instanz öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration)
+[![Im Marketplace deiner Home-Assistant-Instanz öffnen](https://img.shields.io/badge/Im%20Marketplace-%C3%B6ffnen-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration)
 
 **2. Nach dem Neustart: Integration hinzufügen** (keine Eingaben nötig, danach erscheint „Fahrtenbuch Easy“ in der Seitenleiste mit dem Kopplungscode):
 
-[![Integration Fahrtenbuch Easy hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
+[![Integration Fahrtenbuch Easy hinzufügen](https://img.shields.io/badge/Integration-hinzuf%C3%BCgen-41BDF5?style=for-the-badge&logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
 
 Die Knöpfe nutzen [My Home Assistant](https://my.home-assistant.io/): Beim ersten Mal fragt die Seite einmal nach der Adresse deiner Instanz. Ein Klick allein kann nicht installieren, weil Home Assistant nach dem Herunterladen einen Neustart braucht.
 
@@ -100,6 +100,7 @@ Beispiel, weil der Pfad schon belegt ist):
 - Statistiken gibt es auch ohne Fahrten (kein „Keine Statistik gefunden“ mehr).
 - Entfernungskilometer zeigen 0 statt „Unbekannt“, wenn es noch keinen Arbeitsweg gibt.
 - Fahrten ohne Fahrzeug heißen „Standardfahrzeug“; deutsche Zahlen mit Komma.
+- Neues Symbol (Logo der App) im Ordner `brand/`; deutsche Knöpfe im deutschen Teil dieser Anleitung.
 
 ### 0.1.1
 
@@ -192,6 +193,7 @@ code can submit trips; to re-pair, delete and re-add the integration.
 - Statistics exist even without trips (no more “No statistics found”).
 - Commuting distance shows 0 instead of “Unknown” while no commute is recorded.
 - Trips without a vehicle are listed as “Standardfahrzeug” (default vehicle); German number format.
+- New icon (the app logo) in the `brand/` folder; German buttons in the German part of this guide.
 
 ### 0.1.1
 

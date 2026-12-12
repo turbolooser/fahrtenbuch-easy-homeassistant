@@ -160,3 +160,26 @@ def test_changelog_zur_version():
     englisch = readme.split("## Changelog", 1)[1]
     assert f"### {version}" in deutsch.split("\n## ", 1)[0]
     assert f"### {version}" in englisch.split("\n## ", 1)[0]
+
+
+def test_readme_erst_deutsch_dann_englisch():
+    """Deutscher Teil vollstaendig vor dem englischen, ohne englische Badge-Bilder."""
+    readme = (WURZEL / "README.md").read_text(encoding="utf-8")
+    trenner = "# Fahrtenbuch Easy for Home Assistant (English)"
+    assert readme.count(trenner) == 1
+    deutsch, englisch = readme.split(trenner)
+    assert "my.home-assistant.io/badges/" not in deutsch
+    assert "## Änderungen" in deutsch and "## Changelog" in englisch
+    for kopf in ("## Installation mit zwei Klicks", "## Einrichten", "## Datenschutz"):
+        assert kopf in deutsch
+
+
+def test_markenbilder_am_richtigen_ort():
+    """Marketplace und HA suchen custom_components/<domain>/brand/<bild> (brands-Repo, marketplace-icons.ts)."""
+    brand = WURZEL / "custom_components/fahrtenbuch_easy/brand"
+    for name, groesse in (("icon.png", 256), ("icon@2x.png", 512)):
+        daten = (brand / name).read_bytes()
+        assert daten[:8] == b"\x89PNG\r\n\x1a\n"
+        breite = int.from_bytes(daten[16:20], "big")
+        hoehe = int.from_bytes(daten[20:24], "big")
+        assert (breite, hoehe) == (groesse, groesse)
