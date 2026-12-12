@@ -1,0 +1,71 @@
+name: Release
+
+# Vorlage fuer das oeffentliche Repo fahrtenbuch-easy-homeassistant (dort nach .github/workflows/release.yml
+# kopieren). Bei jedem Push auf main: traegt manifest.json eine Version, zu der es noch keinen Tag gibt,
+# entsteht Tag v<version> mit GitHub-Release; die Notizen kommen aus dem README-Abschnitt "### <version>"
+# (deutsch unter "## Änderungen", englisch unter "## Changelog"). Der Marketplace (frueher HACS) zeigt
+# danach das Update in Home Assistant an.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'custom_components/fahrtenbuch_easy/manifest.json'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version und Notizen
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('custom_components/fahrtenbuch_easy/manifest.json'))['version'])")
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Version '$version' ist keine Versionsnummer X.Y.Z"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "Tag v$version gibt es schon: kein Release."
+            echo "neu=nein" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "neu=ja" >> "$GITHUB_OUTPUT"
+          VERSION="$version" python3 - <<'PY'
+          import os, re
+          version = os.environ["VERSION"]
+          text = open("README.md", encoding="utf-8").read()
+          teile = []
+          for kopf in ("## Änderungen", "## Changelog"):
+              if kopf not in text:
+                  continue
+              abschnitt = text.split(kopf, 1)[1]
+              abschnitt = re.split(r"\n## |\n# ", abschnitt, maxsplit=1)[0]
+              treffer = re.search(r"### " + re.escape(version) + r"[^\n]*\n(.*?)(?=\n### |\Z)", abschnitt, re.S)
+              if treffer:
+                  teile.append(treffer.group(1).strip())
+          if not teile:
+              raise SystemExit(f"Kein Abschnitt '### {version}' im README-Changelog")
+          open("notizen.md", "w", encoding="utf-8").write("\n\n---\n\n".join(teile) + "\n")
+          PY
+          cat notizen.md
+      - name: Tag und Release
+        if: steps.version.outputs.neu == 'ja'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notizen.md
