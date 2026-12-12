@@ -7,6 +7,8 @@ Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offen
 letzte Fahrt), Langzeitstatistik der Kilometer und ein fertiges Dashboard „Fahrtenbuch Easy“ in der Seitenleiste
 mit den Reitern Übersicht, Fahrten, Fahrzeuge und Steuer.
 
+**Pro-Funktion.** Die Kopplung mit Home Assistant ist eine Pro-Funktion der App Fahrtenbuch Easy. Sie ist bereits eingebaut und noch nicht für alle freigeschaltet; sobald Fahrtenbuch Easy Pro angeboten wird, funktioniert die Integration nur zusammen mit der Pro-Version der App.
+
 **Funktioniert nur mit der App Fahrtenbuch Easy.** Die Integration nimmt ausschließlich Daten an, die von
 der App mit dem gemeinsamen Schlüssel signiert sind. Infoseite der App: https://pillionapps.de/fahrtenbuch/
 
@@ -106,6 +108,8 @@ sendet sie signiert: `python3 tools/test_sender.py 'FBEASY1:…'` (Text des QR-C
 This integration brings the trips of the **Fahrtenbuch Easy** app (iOS and Android) into **your own** Home
 Assistant instance: sensors (km per year and month, business share, open purposes, work days, last trip),
 long-term statistics of the kilometres and a ready-made dashboard.
+
+**Pro feature.** Pairing with Home Assistant is a Pro feature of the Fahrtenbuch Easy app. It is already built in but not yet unlocked for everyone; once Fahrtenbuch Easy Pro is available, the integration works only together with the Pro version of the app.
 
 **Works only with the Fahrtenbuch Easy app.** The integration accepts only data signed by the app with the
 shared key. App page: https://pillionapps.de/fahrtenbuch/
