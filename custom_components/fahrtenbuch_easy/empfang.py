@@ -44,14 +44,14 @@ async def async_empfangen(
             _LOGGER.debug("Sendung abgelehnt: %s (%s)", fehler.grund, fehler.status)
             return _antwort(fehler.status, {"ok": False, "error": fehler.grund})
 
-        await fahrtenbuch.async_sendung_uebernehmen(sendung, jetzt_ms)
+        spuren_an = await fahrtenbuch.async_sendung_uebernehmen(sendung, jetzt_ms)
         return _antwort(
             200,
             {
                 "ok": True,
                 "stored": len(sendung.trips),
                 "rejected": sendung.rejected,
-                "tracks": fahrtenbuch.spuren_an,
+                "tracks": spuren_an,
                 "name": hass.config.location_name,
                 "epoch": fahrtenbuch.speicher.epoch,
             },

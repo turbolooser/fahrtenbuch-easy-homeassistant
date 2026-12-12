@@ -30,7 +30,9 @@ bei keinem erreichbaren Weg alles in der Warteschlange.
 Body:
 
     {"v":1,"sent":<epoch ms>,"device":"<Zufalls-ID der Installation>","app":"android 1.2.0",
-     "full":false,"trips":[<Fahrt>...],"deleted":["<id>",...]}
+     "full":false,"trips":[<Fahrt>...],"deleted":["<id>",...],"settings":{"tracks":<bool>}}
+
+`settings` ist optional (ab Integration 0.4.0, §4).
 
 Fahrt:
 
@@ -38,7 +40,7 @@ Fahrt:
      "category":"business|commute|personal|open","purpose":"","partner":"","vehicle":"","from":"","to":"",
      "cancelled":false,"manual":false,"track":[[lat,lon,ms],...]}
 
-- `track` nur, wenn die letzte Antwort `"tracks":true` meldete (Schalter „Spuren speichern“ in der
+- `track` nur, wenn die letzte Antwort `"tracks":true` meldete (Schalter „Standortverlauf speichern“ in der
   Integration, Standard aus). Sonst weglassen.
 - `full:true` (nach dem Koppeln): die Liste ist der vollständige Bestand dieses Geräts; die Integration
   entfernt Fahrten dieses Geräts, die fehlen. Versand in Teilen: höchstens 500 Fahrten je Anfrage, nur die
@@ -61,6 +63,23 @@ Fahrt:
 
 Die App wertet `tracks`, `name` und `epoch` aus (Anzeige „Gekoppelt mit <name>, zuletzt gesendet <Zeit>“).
 `epoch` gibt es ab Integration 0.3.0; fehlt das Feld (ältere Integration), ignoriert die App es.
+
+### Einstellung aus der App: `settings` (ab Integration 0.4.0)
+
+Der Schalter „Standortverlauf speichern“ (Option `spuren`, `switch.fahrtenbuch_easy_spuren`) lässt sich auch
+aus der App stellen. Dazu trägt der Body (§2, signiert wie immer) zusätzlich
+
+    "settings":{"tracks":true|false}
+
+- Nur ein echtes Bool zählt. Fehlt `settings`, ist es kein Objekt oder ist `tracks` Text, Zahl oder `null`,
+  bleibt der Schalter unverändert; die Anfrage wird nicht abgelehnt.
+- Die Integration stellt den Schalter wie die Entität: `false` löscht sofort den gespeicherten Standortverlauf,
+  mitgeschickte `track` derselben Anfrage werden verworfen. `true` gilt schon für diese Anfrage: mitgeschickte
+  `track` werden gespeichert.
+- Fahrten, `deleted`, `full` derselben Anfrage werden normal verarbeitet. Die Antwort meldet in `tracks` den
+  Wert danach; die App übernimmt ihn als Stand des Schalters (beide Seiten zeigen denselben Wert).
+- Abwärtskompatibel: Alte Apps ohne `settings` ändern nichts. Eine Integration vor 0.4.0 ignoriert das Feld
+  und meldet in `tracks` weiter ihren eigenen Wert; die App zeigt dann diesen an.
 
 ## 5. Neu senden nach Löschen
 

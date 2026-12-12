@@ -104,6 +104,11 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 
 ## Änderungen
 
+### 0.4.0
+
+- **Standortverlauf speichern** lässt sich jetzt auch in der App umschalten; App und Home Assistant zeigen denselben
+  Wert. Ausschalten (egal wo) löscht den gespeicherten Standortverlauf. Ältere Apps funktionieren unverändert.
+
 ### 0.3.1
 
 - „Spuren“ heißt jetzt **Standortverlauf** (Schalter „Standortverlauf speichern“); Entitäten und Einstellungen bleiben unverändert.
@@ -217,6 +222,11 @@ options as entities (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_
 everything). There is deliberately no export.
 
 ## Changelog
+
+### 0.4.0
+
+- **Store location history** can now also be switched in the app; the app and Home Assistant show the same value.
+  Switching it off (on either side) deletes the stored location history. Older apps keep working unchanged.
 
 ### 0.3.1
 

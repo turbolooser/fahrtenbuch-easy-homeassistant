@@ -68,13 +68,32 @@ class Fahrtenbuch:
         self._auswerten()
         await async_statistik_schreiben(self.hass, self.speicher.alle_fahrten())
 
-    async def async_sendung_uebernehmen(self, sendung: Sendung, jetzt_ms: int) -> None:
-        geaendert = self.speicher.uebernehmen(sendung, jetzt_ms, self.spuren_an)
+    async def async_sendung_uebernehmen(self, sendung: Sendung, jetzt_ms: int) -> bool:
+        """Uebernimmt eine Sendung. Rueckgabe: ist der Standortverlauf danach an (Antwort `tracks`)?
+
+        `settings.tracks` der App (PROTOKOLL.md §4) stellt den Schalter wie die Entitaet: beim Ausschalten
+        wird der gespeicherte Verlauf sofort geloescht und mitgeschickte Spuren verworfen, beim Einschalten
+        gelten mitgeschickte Spuren schon fuer diese Anfrage.
+        """
+        spuren_an = self.spuren_an
+        umschalten = sendung.tracks is not None and sendung.tracks != spuren_an
+        if umschalten:
+            spuren_an = bool(sendung.tracks)
+        geaendert = False
+        if umschalten and not spuren_an:
+            geaendert |= self.speicher.spuren_loeschen()
+        geaendert |= self.speicher.uebernehmen(sendung, jetzt_ms, spuren_an)
         geaendert |= self.speicher.aufbewahrung_anwenden(self.aufbewahrung_jahre, dt_util.now())
         # auch ohne Aenderung speichern: "zuletzt gesehen" des Geraets
         await self.speicher.async_speichern()
         if geaendert:
             await self.async_neu_auswerten()
+        if umschalten:
+            # erst nach dem Speichern: der Update-Listener laedt den Eintrag neu und liest den Speicher
+            self.hass.config_entries.async_update_entry(
+                self.entry, options={**self.entry.options, OPT_SPUREN: spuren_an}
+            )
+        return spuren_an
 
     async def async_aufbewahrung_pruefen(self, *_: Any) -> None:
         """Taeglich: Altes nach der Aufbewahrungsfrist loeschen."""

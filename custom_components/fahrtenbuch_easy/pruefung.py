@@ -49,6 +49,8 @@ class Sendung:
     rejected: list[dict[str, str]] = field(default_factory=list)
     deleted: list[str] = field(default_factory=list)
     ids: list[str] | None = None
+    # Wunsch der App fuer den Schalter "Standortverlauf speichern" (settings.tracks); None = keiner
+    tracks: bool | None = None
 
 
 def signatur(key: bytes, body: bytes) -> str:
@@ -73,6 +75,15 @@ def _ist_zahl(wert: Any) -> bool:
 
 def _kurzer_text(wert: Any, laenge: int) -> bool:
     return isinstance(wert, str) and len(wert) <= laenge
+
+
+def _einstellung_spuren(daten: dict[str, Any]) -> bool | None:
+    """`settings.tracks` nur als echtes Bool; alles andere (fehlt, Text, Zahl, null) ist kein Wunsch."""
+    einstellungen = daten.get("settings")
+    if not isinstance(einstellungen, dict):
+        return None
+    wert = einstellungen.get("tracks")
+    return wert if isinstance(wert, bool) else None
 
 
 def pruefe_body(key: bytes, body: bytes, kopf: str | None, jetzt_ms: int) -> Sendung:
@@ -115,7 +126,9 @@ def pruefe_body(key: bytes, body: bytes, kopf: str | None, jetzt_ms: int) -> Sen
     if ids is not None and (not isinstance(ids, list) or not all(isinstance(x, str) for x in ids)):
         raise Abgelehnt(400, "bad_ids")
 
-    sendung = Sendung(device=device, app=app[:MAX_TEXT], full=full, deleted=deleted, ids=ids)
+    sendung = Sendung(
+        device=device, app=app[:MAX_TEXT], full=full, deleted=deleted, ids=ids, tracks=_einstellung_spuren(daten)
+    )
     for roh in trips:
         fahrt, grund = pruefe_fahrt(roh, jetzt_ms)
         if fahrt is None:
