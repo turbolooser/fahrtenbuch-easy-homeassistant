@@ -1,0 +1,24 @@
+{
+  "domain": "fahrtenbuch_easy",
+  "name": "Fahrtenbuch Easy",
+  "after_dependencies": [
+    "cloud",
+    "frontend",
+    "lovelace",
+    "recorder"
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "webhook"
+  ],
+  "documentation": "https://github.com/turbolooser/fahrtenbuch-easy-homeassistant",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/turbolooser/fahrtenbuch-easy-homeassistant/issues",
+  "requirements": [
+    "segno==1.6.6"
+  ],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

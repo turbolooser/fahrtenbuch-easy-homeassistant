@@ -1,0 +1,27 @@
+name: Validate
+
+# hassfest prueft Manifest und Aufbau wie Home Assistant selbst; die HACS-Action prueft, was der
+# Marketplace (seit HA 2026.11, vorher HACS) von einem benutzerdefinierten Repository verlangt.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration

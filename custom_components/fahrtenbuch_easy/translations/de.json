@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fahrtenbuch Easy einrichten",
+        "description": "Es sind keine Eingaben nötig. Die Integration erzeugt einen Schlüssel, legt das Dashboard „Fahrtenbuch Easy“ in der Seitenleiste an und zeigt dort den Kopplungscode (Bild-Entität „Kopplungscode“). Diesen QR-Code scannst du in der App Fahrtenbuch Easy unter Einstellungen → Home Assistant."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Fahrtenbuch Easy ist bereits eingerichtet.",
+      "already_configured": "Fahrtenbuch Easy ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrtenbuch Easy: Optionen",
+        "description": "Alle Daten bleiben in deiner Home-Assistant-Instanz.",
+        "data": {
+          "spuren": "Spuren speichern (GPS-Punkte jeder Fahrt)",
+          "orte": "Orte-Rangliste anzeigen",
+          "aufbewahrung": "Aufbewahrung"
+        },
+        "data_description": {
+          "spuren": "Standard aus. Beim Ausschalten werden gespeicherte Spuren gelöscht.",
+          "orte": "Häufigste Ziele des Jahres als Attribut am Sensor „km Jahr“.",
+          "aufbewahrung": "Ältere Fahrten werden automatisch gelöscht."
+        }
+      }
+    }
+  },
+  "selector": {
+    "aufbewahrung": {
+      "options": {
+        "0": "Unbegrenzt",
+        "1": "1 Jahr",
+        "3": "3 Jahre",
+        "10": "10 Jahre"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "km_jahr": {
+        "name": "km Jahr"
+      },
+      "km_jahr_dienstlich": {
+        "name": "km Jahr dienstlich"
+      },
+      "km_jahr_arbeitsweg": {
+        "name": "km Jahr Arbeitsweg"
+      },
+      "km_jahr_privat": {
+        "name": "km Jahr privat"
+      },
+      "km_monat": {
+        "name": "km Monat"
+      },
+      "fahrten_jahr": {
+        "name": "Fahrten Jahr"
+      },
+      "anteil_dienstlich": {
+        "name": "Anteil dienstlich"
+      },
+      "zweck_offen": {
+        "name": "Zweck offen"
+      },
+      "arbeitstage_jahr": {
+        "name": "Arbeitstage Jahr"
+      },
+      "letzte_fahrt": {
+        "name": "Letzte Fahrt"
+      },
+      "entfernungskilometer_jahr": {
+        "name": "Entfernungskilometer Jahr"
+      },
+      "geraete": {
+        "name": "Gekoppelte Geräte"
+      }
+    },
+    "image": {
+      "kopplungscode": {
+        "name": "Kopplungscode"
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+# Fahrtenbuch Easy für Home Assistant
+
+Diese Integration holt die Fahrten der App **Fahrtenbuch Easy** (iOS und Android) in die **eigene**
+Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offene Zwecke, Arbeitstage,
+letzte Fahrt), Langzeitstatistik der Kilometer und ein fertiges Dashboard „Fahrtenbuch Easy“ in der Seitenleiste
+mit den Reitern Übersicht, Fahrten, Fahrzeuge und Steuer.
+
+**Funktioniert nur mit der App Fahrtenbuch Easy.** Die Integration nimmt ausschließlich Daten an, die von
+der App mit dem gemeinsamen Schlüssel signiert sind. Infoseite der App: https://pillionapps.de/fahrtenbuch/
+
+## Installation (Marketplace, früher HACS)
+
+Voraussetzung: Home Assistant 2026.10 oder neuer.
+
+Ab Home Assistant 2026.11 ist der Marketplace (früher HACS) eingebaut:
+
+1. Einstellungen → **Marketplace** → drei Punkte oben rechts → **Benutzerdefinierte Repositories**.
+2. Repository `https://github.com/turbolooser/fahrtenbuch-easy-homeassistant`, Typ **Integration**, hinzufügen.
+3. „Fahrtenbuch Easy“ suchen, herunterladen, Home Assistant neu starten.
+
+Mit einer älteren Home-Assistant-Version und HACS gilt derselbe Weg über HACS → Benutzerdefinierte
+Repositories. Ohne Marketplace: den Ordner `custom_components/fahrtenbuch_easy` nach `<config>/custom_components/` kopieren und
+neu starten.
+
+## Einrichten
+
+1. Einstellungen → Geräte & Dienste → **Integration hinzufügen** → „Fahrtenbuch Easy“. Eingaben sind nicht
+   nötig: die Integration erzeugt eine Webhook-Adresse und einen Schlüssel.
+2. In der Seitenleiste erscheint das Dashboard **Fahrtenbuch Easy**. Solange kein Gerät gekoppelt ist, zeigt
+   es oben den **Kopplungscode** (Bild-Entität `image.fahrtenbuch_easy_kopplungscode`) als QR-Code.
+3. In der App unter Einstellungen → Home Assistant den QR-Code scannen. Fertig: die App sendet alle Fahrten
+   und danach jede neue oder geänderte Fahrt.
+
+Der QR-Code enthält alle erreichbaren Wege zur Instanz: Nabu-Casa-Cloudhook (wenn Home Assistant Cloud aktiv
+ist), die externe und die interne URL. Die App probiert sie selbst durch; ist keiner erreichbar, wartet sie
+und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz an.
+
+**Optionen** (Integration → Konfigurieren):
+
+- **Spuren speichern** (Standard aus): die App sendet zusätzlich die GPS-Punkte jeder Fahrt. Beim
+  Ausschalten werden gespeicherte Spuren gelöscht.
+- **Orte-Rangliste** (Standard an): häufigste Ziele des Jahres als Attribut `orte` am Sensor „km Jahr“.
+- **Aufbewahrung**: unbegrenzt, 1, 3 oder 10 Jahre; ältere Fahrten werden automatisch gelöscht.
+
+## Entitäten
+
+| Entität | Inhalt |
+|:--|:--|
+| `sensor.fahrtenbuch_easy_km_jahr` | km im laufenden Jahr; Attribute `fahrzeuge`, `orte`, `km_offen` |
+| `sensor.fahrtenbuch_easy_km_jahr_dienstlich` / `_arbeitsweg` / `_privat` | km im Jahr je Kategorie |
+| `sensor.fahrtenbuch_easy_km_monat` | km im laufenden Monat |
+| `sensor.fahrtenbuch_easy_fahrten_jahr` | Zahl der Fahrten im Jahr |
+| `sensor.fahrtenbuch_easy_anteil_dienstlich` | Anteil dienstlicher km im Jahr (%) |
+| `sensor.fahrtenbuch_easy_zweck_offen` | Fahrten ohne zugeordnete Kategorie |
+| `sensor.fahrtenbuch_easy_arbeitstage_jahr` | Tage mit Arbeitsweg- oder Dienstfahrt im Jahr |
+| `sensor.fahrtenbuch_easy_entfernungskilometer_jahr` | Tage mit Arbeitsweg × mittlere einfache Entfernung (Grundlage Pendlerpauschale, keine Steuerberatung) |
+| `sensor.fahrtenbuch_easy_geraete` | Zahl der gekoppelten Geräte |
+| `sensor.fahrtenbuch_easy_letzte_fahrt` | Ende der letzten Fahrt; Attribute von, nach, km, `letzte_fahrten` (letzte 50) |
+| `image.fahrtenbuch_easy_kopplungscode` | QR-Code zum Koppeln |
+
+Langzeitstatistik (für die Statistik-Karte): `fahrtenbuch_easy:km_gesamt`, `fahrtenbuch_easy:km_dienstlich`,
+`fahrtenbuch_easy:km_arbeitsweg`, `fahrtenbuch_easy:km_privat`. Stornierte Fahrten zählen nirgends mit.
+
+## Dashboard
+
+Die Integration legt beim Einrichten das Dashboard **Fahrtenbuch Easy** (Seitenleiste, Pfad
+`/fahrtenbuch-easy`) selbst an und entfernt es beim Entladen wieder. Es ist ein YAML-Dashboard und lässt
+sich darum nicht in der Oberfläche bearbeiten. Wer es anpassen will oder wenn es nicht erscheint (zum
+Beispiel, weil der Pfad schon belegt ist):
+
+1. Einstellungen → Dashboards → **Dashboard hinzufügen** → „Neues Dashboard von Grund auf“.
+2. Dashboard öffnen → Stift → drei Punkte → **Raw-Konfigurationseditor**.
+3. Den Inhalt von [`dashboard.yaml`](dashboard.yaml) einfügen (alles ersetzen) und speichern.
+
+## Datenschutz
+
+Die Fahrten bleiben in deiner eigenen Home-Assistant-Instanz. Es gibt keinen Server des Herstellers dazwischen;
+die App sendet direkt an deine Instanz (bei Home Assistant Cloud über deren Weiterleitung). Der Schlüssel
+steht nur im Konfigurationseintrag und im QR-Code; wer den QR-Code sieht, kann Fahrten einspielen. Neu
+koppeln: Integration löschen und neu hinzufügen.
+
+## Testen ohne App
+
+`tools/test_sender.py` (nur Python-Standardbibliothek) erzeugt rund 600 Beispielfahrten über 12 Monate und
+sendet sie signiert: `python3 tools/test_sender.py 'FBEASY1:…'` (Text des QR-Codes), ohne Netz:
+`python3 tools/test_sender.py --dry-run`. Das Protokoll steht in [`PROTOKOLL.md`](PROTOKOLL.md).
+
+---
+
+# Fahrtenbuch Easy for Home Assistant (English)
+
+This integration brings the trips of the **Fahrtenbuch Easy** app (iOS and Android) into **your own** Home
+Assistant instance: sensors (km per year and month, business share, open purposes, work days, last trip),
+long-term statistics of the kilometres and a ready-made dashboard.
+
+**Works only with the Fahrtenbuch Easy app.** The integration accepts only data signed by the app with the
+shared key. App page: https://pillionapps.de/fahrtenbuch/
+
+## Installation (Marketplace, formerly HACS)
+
+1. From Home Assistant 2026.11: Settings → **Marketplace** → three dots top right → **Custom repositories**
+   (older versions: the same in HACS).
+2. Add `https://github.com/turbolooser/fahrtenbuch-easy-homeassistant` with type **Integration**.
+3. Search for “Fahrtenbuch Easy”, download, restart Home Assistant.
+
+## Setup
+
+1. Settings → Devices & services → **Add integration** → “Fahrtenbuch Easy”. No input needed.
+2. The image entity **Pairing code** (`image.fahrtenbuch_easy_kopplungscode`) shows a QR code.
+   The dashboard **Fahrtenbuch Easy** appears in the sidebar and shows the code until a device is paired.
+3. Scan it in the app under Settings → Home Assistant. The app then sends all trips and every new or changed
+   trip afterwards.
+
+The QR code contains every available route to your instance (Home Assistant Cloud webhook, external and
+internal URL); the app tries them itself and queues trips while none is reachable.
+
+**Options:** store tracks (off by default; turning it off deletes stored tracks), place ranking (on by
+default), retention (unlimited, 1, 3 or 10 years).
+
+## Dashboard
+
+The integration adds the dashboard **Fahrtenbuch Easy** to the sidebar (tabs Overview, Trips, Vehicles,
+Tax). To customise it, create a new dashboard from scratch, open the raw configuration editor and paste
+[`dashboard.yaml`](dashboard.yaml).
+
+## Privacy
+
+Your trips stay in your own Home Assistant instance. There is no vendor server in between; the app sends
+directly to your instance (through Home Assistant Cloud forwarding if you use it). Anyone who sees the QR
+code can submit trips; to re-pair, delete and re-add the integration.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

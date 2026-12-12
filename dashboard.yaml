@@ -1,0 +1,156 @@
+# Fahrtenbuch Easy: Dashboard aus Standardkarten (Reiter Übersicht, Fahrten, Fahrzeuge, Steuer).
+# Die Integration legt es beim Einrichten selbst in der Seitenleiste an. Von Hand: Einstellungen >
+# Dashboards > Dashboard hinzufügen > "Neues Dashboard von Grund auf", öffnen, Stift > drei Punkte >
+# "Raw-Konfigurationseditor", alles ersetzen, speichern.
+title: Fahrtenbuch Easy
+views:
+  - title: Übersicht
+    path: uebersicht
+    icon: mdi:view-dashboard
+    cards:
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: sensor.fahrtenbuch_easy_geraete
+            state: "0"
+        card:
+          type: picture-entity
+          entity: image.fahrtenbuch_easy_kopplungscode
+          name: Kopplungscode – in der App unter Einstellungen > Home Assistant scannen
+          show_state: false
+          show_name: true
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_km_jahr
+            name: km Jahr
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_fahrten_jahr
+            name: Fahrten
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_anteil_dienstlich
+            name: Anteil dienstlich
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_zweck_offen
+            name: Zweck offen
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_arbeitstage_jahr
+            name: Arbeitstage
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_letzte_fahrt
+            name: Letzte Fahrt
+      - type: statistics-graph
+        title: Kilometer je Monat
+        chart_type: bar
+        period: month
+        stat_types:
+          - change
+        days_to_show: 365
+        entities:
+          - entity: fahrtenbuch_easy:km_dienstlich
+            name: dienstlich
+          - entity: fahrtenbuch_easy:km_arbeitsweg
+            name: Arbeitsweg
+          - entity: fahrtenbuch_easy:km_privat
+            name: privat
+      - type: entities
+        title: Aufteilung im Jahr
+        entities:
+          - entity: sensor.fahrtenbuch_easy_km_jahr_dienstlich
+            name: dienstlich
+          - entity: sensor.fahrtenbuch_easy_km_jahr_arbeitsweg
+            name: Arbeitsweg
+          - entity: sensor.fahrtenbuch_easy_km_jahr_privat
+            name: privat
+          - entity: sensor.fahrtenbuch_easy_km_monat
+            name: dieser Monat
+      - type: markdown
+        title: Letzte Fahrten
+        content: |-
+          {% set fahrten = (state_attr('sensor.fahrtenbuch_easy_letzte_fahrt', 'letzte_fahrten') or [])[:5] %}
+          {% set art = {'business': 'dienstlich', 'commute': 'Arbeitsweg', 'personal': 'privat', 'open': 'offen'} %}
+          {% if fahrten | count == 0 %}Noch keine Fahrten.{% else %}
+          | Wann | Von → Nach | km | Art |
+          |:--|:--|--:|:--|
+          {% for f in fahrten %}| {{ as_timestamp(f.start) | timestamp_custom('%d.%m. %H:%M') }} | {{ f.von }} → {{ f.nach }} | {{ f.km }} | {{ art.get(f.kategorie, f.kategorie) }} |
+          {% endfor %}{% endif %}
+
+  - title: Fahrten
+    path: fahrten
+    icon: mdi:format-list-bulleted
+    cards:
+      - type: markdown
+        title: Letzte 50 Fahrten
+        content: |-
+          {% set fahrten = state_attr('sensor.fahrtenbuch_easy_letzte_fahrt', 'letzte_fahrten') or [] %}
+          {% set art = {'business': 'dienstlich', 'commute': 'Arbeitsweg', 'personal': 'privat', 'open': 'offen'} %}
+          {% if fahrten | count == 0 %}Noch keine Fahrten.{% else %}
+          | Datum | Von → Nach | km | Kategorie | Zweck |
+          |:--|:--|--:|:--|:--|
+          {% for f in fahrten %}| {{ as_timestamp(f.start) | timestamp_custom('%d.%m.%Y %H:%M') }}–{{ as_timestamp(f.ende) | timestamp_custom('%H:%M') }} | {{ f.von }} → {{ f.nach }} | {{ f.km }} | {{ art.get(f.kategorie, f.kategorie) }} | {{ f.zweck }} |
+          {% endfor %}{% endif %}
+
+  - title: Fahrzeuge
+    path: fahrzeuge
+    icon: mdi:car-multiple
+    cards:
+      - type: markdown
+        title: Fahrzeuge im Jahr
+        content: |-
+          {% set fz = state_attr('sensor.fahrtenbuch_easy_km_jahr', 'fahrzeuge') or [] %}
+          {% if fz | count == 0 %}Noch keine Fahrten in diesem Jahr.{% else %}
+          | Fahrzeug | Fahrten | km |
+          |:--|--:|--:|
+          {% for f in fz %}| {{ f.fahrzeug }} | {{ f.fahrten }} | {{ f.km }} |
+          {% endfor %}{% endif %}
+      - type: markdown
+        title: Häufigste Ziele
+        content: |-
+          {% set orte = state_attr('sensor.fahrtenbuch_easy_km_jahr', 'orte') %}
+          {% if orte is none %}Orte-Rangliste ist in den Optionen der Integration ausgeschaltet.{% elif orte | count == 0 %}Noch keine Ziele.{% else %}
+          | Ziel | Fahrten | km |
+          |:--|--:|--:|
+          {% for o in orte %}| {{ o.ort }} | {{ o.fahrten }} | {{ o.km }} |
+          {% endfor %}{% endif %}
+
+  - title: Steuer
+    path: steuer
+    icon: mdi:file-document-outline
+    cards:
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_arbeitstage_jahr
+            name: Arbeitstage
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_km_jahr_arbeitsweg
+            name: km Arbeitsweg
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_entfernungskilometer_jahr
+            name: Entfernungskilometer
+      - type: markdown
+        title: Grundlage Pendlerpauschale
+        content: |-
+          {% set e = 'sensor.fahrtenbuch_easy_entfernungskilometer_jahr' %}
+          | | |
+          |:--|--:|
+          | Tage mit Arbeitsweg | {{ state_attr(e, 'tage_arbeitsweg') }} |
+          | Fahrten Arbeitsweg | {{ state_attr(e, 'fahrten_arbeitsweg') }} |
+          | einfache Entfernung (Mittel) | {{ state_attr(e, 'einfache_entfernung_km') or '–' }} km |
+          | Entfernungskilometer (Tage × einfache Entfernung) | {{ states(e) }} km |
+
+          Nur Zahlen aus dem Fahrtenbuch, keine Steuer- oder Rechtsberatung.
+      - type: statistics-graph
+        title: Dienstliche Kilometer je Monat
+        chart_type: bar
+        period: month
+        stat_types:
+          - change
+        days_to_show: 365
+        entities:
+          - entity: fahrtenbuch_easy:km_dienstlich
+            name: dienstlich

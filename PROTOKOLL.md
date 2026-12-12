@@ -1,0 +1,61 @@
+# Fahrtenbuch Easy ↔ Home Assistant: Protokoll v1
+
+Gemeinsame Grundlage für die Integration `fahrtenbuch_easy` (dieser Ordner, später öffentliches Repo
+`turbolooser/fahrtenbuch-easy-homeassistant`) und die App (Android `fahrtenbuch/android`, iOS `fahrtenbuch/ios`).
+Beschlüsse: ki-os `wissen/app-dev/fahrtenbuch-app-idee.md` (Home-Assistant-Integration, 12.12.2026).
+Die Integration nimmt ausschließlich Daten an, die nach diesem Protokoll von der App signiert sind.
+
+## 1. Kopplung per QR-Code (einzige Einstellung)
+
+Die Integration erzeugt beim Einrichten eine Webhook-ID (`secrets.token_hex(16)`) und einen Schlüssel
+(32 Zufallsbytes) und zeigt den QR-Code als Bild-Entität „Kopplungscode“. Inhalt (Text):
+
+    FBEASY1:<base64url ohne Padding von UTF-8-JSON>
+
+JSON:
+
+    {"v":1,"name":"<Name der HA-Instanz>","id":"<webhook_id>","key":"<base64 Standard, 32 Bytes>",
+     "urls":["<Nabu-Casa-Cloudhook>","<externe URL>/api/webhook/<id>","<interne URL>/api/webhook/<id>"]}
+
+`urls`: nur vorhandene Wege, in dieser Reihenfolge, mindestens einer. Keine Einstellung Heimnetz/unterwegs:
+die App probiert die Wege selbst (zuerst den zuletzt erfolgreichen), merkt sich den erfolgreichen und hält
+bei keinem erreichbaren Weg alles in der Warteschlange.
+
+## 2. Senden
+
+`POST <url>` mit `Content-Type: application/json` und Kopfzeile
+
+    X-Fahrtenbuch-Signature: sha256=<hex HMAC-SHA256(key, roher Body)>
+
+Body:
+
+    {"v":1,"sent":<epoch ms>,"device":"<Zufalls-ID der Installation>","app":"android 1.2.0",
+     "full":false,"trips":[<Fahrt>...],"deleted":["<id>",...]}
+
+Fahrt:
+
+    {"id":"<stabile ID>","rev":"<Änderungsmarke, z. B. Hash>","start":<ms>,"end":<ms>,"km":<Zahl>,
+     "category":"business|commute|personal|open","purpose":"","partner":"","vehicle":"","from":"","to":"",
+     "cancelled":false,"manual":false,"track":[[lat,lon,ms],...]}
+
+- `track` nur, wenn die letzte Antwort `"tracks":true` meldete (Schalter „Spuren speichern“ in der
+  Integration, Standard aus). Sonst weglassen.
+- `full:true` (nach dem Koppeln): die Liste ist der vollständige Bestand dieses Geräts; die Integration
+  entfernt Fahrten dieses Geräts, die fehlen. Versand in Teilen: höchstens 500 Fahrten je Anfrage, nur die
+  letzte Anfrage eines Vollabgleichs trägt `full:true` und zusätzlich `"ids":[alle IDs]`.
+- Stornierte Fahrten (Finanzamt-Modus) werden mit `cancelled:true` gesendet und nicht mitgezählt.
+
+## 3. Prüfung in der Integration (nie Absturz, nie erfundener Wert)
+
+- Signatur falsch/fehlt → 401. Kein JSON, falsches `v` → 400. `|sent - jetzt| > 24 h` → 401.
+- Body > 5 MB oder > 500 Fahrten → 413.
+- Je Fahrt: `start <= end`, beide zwischen 2000-01-01 und jetzt + 1 Tag, `0 <= km <= 2000`, Texte ≤ 500
+  Zeichen, Kategorie bekannt (sonst `open`), Spur ≤ 20.000 Punkte mit gültigen Koordinaten. Ungültige Fahrt
+  wird übersprungen und in `rejected` gemeldet, der Rest gespeichert.
+- Gleiche `id` + gleiche `rev` → keine Änderung (doppelte Zustellung ist harmlos).
+
+## 4. Antwort
+
+    200 {"ok":true,"stored":<n>,"rejected":[{"id":"…","reason":"…"}],"tracks":<bool>,"name":"<Instanz>"}
+
+Die App wertet `tracks` und `name` aus (Anzeige „Gekoppelt mit <name>, zuletzt gesendet <Zeit>“).
