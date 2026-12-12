@@ -17,12 +17,12 @@
         "title": "Fahrtenbuch Easy: Optionen",
         "description": "Alle Daten bleiben in deiner Home-Assistant-Instanz.",
         "data": {
-          "spuren": "Spuren speichern (GPS-Punkte jeder Fahrt)",
+          "spuren": "Standortverlauf speichern (GPS-Punkte jeder Fahrt)",
           "orte": "Orte-Rangliste anzeigen",
           "aufbewahrung": "Aufbewahrung"
         },
         "data_description": {
-          "spuren": "Standard aus. Beim Ausschalten werden gespeicherte Spuren gelöscht.",
+          "spuren": "Standard aus. Beim Ausschalten werden der gespeicherte Standortverlauf gelöscht.",
           "orte": "Häufigste Ziele des Jahres als Attribut am Sensor „km Jahr“.",
           "aufbewahrung": "Ältere Fahrten werden automatisch gelöscht."
         }
@@ -94,7 +94,7 @@
     },
     "switch": {
       "spuren": {
-        "name": "Spuren speichern"
+        "name": "Standortverlauf speichern"
       },
       "orte": {
         "name": "Orte-Rangliste"

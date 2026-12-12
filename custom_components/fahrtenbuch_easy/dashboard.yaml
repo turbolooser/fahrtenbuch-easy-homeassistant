@@ -337,10 +337,10 @@ views:
               - type: attribute
                 entity: sensor.fahrtenbuch_easy_fahrten_gespeichert
                 attribute: spuren
-                name: Gespeicherte Spuren
+                name: Fahrten mit Standortverlauf
                 icon: mdi:map-marker-path
               - entity: switch.fahrtenbuch_easy_spuren
-                name: Spuren speichern
+                name: Standortverlauf speichern
               - entity: switch.fahrtenbuch_easy_orte
                 name: Orte-Rangliste
               - entity: select.fahrtenbuch_easy_aufbewahrung
@@ -349,7 +349,7 @@ views:
             grid_options:
               columns: full
             content: |-
-              Spuren speichern aus: gespeicherte Spuren werden gelöscht. Aufbewahrung: ältere Fahrten werden automatisch gelöscht. Einen Export gibt es bewusst nicht; die Daten bleiben in Home Assistant.
+              Standortverlauf speichern aus: der gespeicherte Standortverlauf wird gelöscht. Aufbewahrung: ältere Fahrten werden automatisch gelöscht. Einen Export gibt es bewusst nicht; die Daten bleiben in Home Assistant.
       - type: grid
         cards:
           - type: heading
@@ -359,7 +359,7 @@ views:
             grid_options:
               columns: full
             content: |-
-              <ha-alert alert-type="warning" title="Alle Fahrtdaten löschen">Löscht alle Fahrten, Spuren und die Kilometer-Statistik dieser Integration. Die Kopplung bleibt bestehen; die App sendet danach von selbst alle Fahrten neu. Rückgängig machen geht nicht.</ha-alert>
+              <ha-alert alert-type="warning" title="Alle Fahrtdaten löschen">Löscht alle Fahrten, Standortverlauf und die Kilometer-Statistik dieser Integration. Die Kopplung bleibt bestehen; die App sendet danach von selbst alle Fahrten neu. Rückgängig machen geht nicht.</ha-alert>
           - type: button
             entity: button.fahrtenbuch_easy_alle_daten_loeschen
             name: Alle Fahrtdaten löschen
@@ -373,6 +373,6 @@ views:
               target:
                 entity_id: button.fahrtenbuch_easy_alle_daten_loeschen
               confirmation:
-                text: Wirklich alle Fahrten, Spuren und die Statistik in Home Assistant löschen? Die App sendet danach alles neu. Rückgängig machen geht nicht.
+                text: Wirklich alle Fahrten, Standortverlauf und die Statistik in Home Assistant löschen? Die App sendet danach alles neu. Rückgängig machen geht nicht.
             hold_action:
               action: none

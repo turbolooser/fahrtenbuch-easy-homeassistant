@@ -53,8 +53,8 @@ und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz a
 
 **Optionen** (Integration → Konfigurieren):
 
-- **Spuren speichern** (Standard aus): die App sendet zusätzlich die GPS-Punkte jeder Fahrt. Beim
-  Ausschalten werden gespeicherte Spuren gelöscht.
+- **Standortverlauf speichern** (Standard aus): die App sendet zusätzlich die GPS-Punkte jeder Fahrt. Beim
+  Ausschalten werden der gespeicherte Standortverlauf gelöscht.
 - **Orte-Rangliste** (Standard an): häufigste Ziele des Jahres als Attribut `orte` am Sensor „km Jahr“.
 - **Aufbewahrung**: unbegrenzt, 1, 3 oder 10 Jahre; ältere Fahrten werden automatisch gelöscht.
 
@@ -94,7 +94,7 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 
 - **Gekoppelte Geräte**: App-Version, letzter Empfang und Zahl der Fahrten je Gerät; dazu der Kopplungscode für
   ein weiteres Gerät.
-- **Spuren speichern**, **Orte-Rangliste**, **Aufbewahrung**: dieselben Optionen wie unter „Konfigurieren“,
+- **Standortverlauf speichern**, **Orte-Rangliste**, **Aufbewahrung**: dieselben Optionen wie unter „Konfigurieren“,
   als Schalter und Auswahl (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
   `select.fahrtenbuch_easy_aufbewahrung`).
 - **Alle Fahrtdaten löschen** (`button.fahrtenbuch_easy_alle_daten_loeschen`, mit Rückfrage): löscht alle
@@ -103,6 +103,10 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 - Einen Export gibt es bewusst nicht.
 
 ## Änderungen
+
+### 0.3.1
+
+- „Spuren“ heißt jetzt **Standortverlauf** (Schalter „Standortverlauf speichern“); Entitäten und Einstellungen bleiben unverändert.
 
 ### 0.3.0
 
@@ -213,6 +217,10 @@ options as entities (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_
 everything). There is deliberately no export.
 
 ## Changelog
+
+### 0.3.1
+
+- “Tracks” is now called **location history** (switch “Store location history”); entities and settings are unchanged.
 
 ### 0.3.0
 

@@ -17,12 +17,12 @@
         "title": "Fahrtenbuch Easy: options",
         "description": "All data stays in your own Home Assistant instance.",
         "data": {
-          "spuren": "Store tracks (GPS points of each trip)",
+          "spuren": "Store location history (GPS points of each trip)",
           "orte": "Show place ranking",
           "aufbewahrung": "Retention"
         },
         "data_description": {
-          "spuren": "Off by default. Turning it off deletes stored tracks.",
+          "spuren": "Off by default. Turning it off deletes the stored location history.",
           "orte": "Most frequent destinations of the year as an attribute of the “km year” sensor.",
           "aufbewahrung": "Older trips are deleted automatically."
         }
@@ -94,7 +94,7 @@
     },
     "switch": {
       "spuren": {
-        "name": "Store tracks"
+        "name": "Store location history"
       },
       "orte": {
         "name": "Place ranking"
