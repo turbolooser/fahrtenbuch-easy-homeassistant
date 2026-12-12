@@ -139,6 +139,15 @@ SENSOREN: tuple[FahrtenbuchSensorBeschreibung, ...] = (
         attribute=lambda fb: {"geraete": fb.auswertung.geraete_liste},
     ),
     FahrtenbuchSensorBeschreibung(
+        key="fahrer", translation_key="fahrer", icon="mdi:account-multiple",
+        native_unit_of_measurement="Fahrer", wert=lambda a: len(a.fahrer_liste),
+        attribute=lambda fb: {
+            "filter": fb.auswertung.fahrer_filter,
+            "fahrer": fb.auswertung.fahrer_liste,
+            "fahrzeuge": fb.auswertung.fahrzeuge_alle,
+        },
+    ),
+    FahrtenbuchSensorBeschreibung(
         key="letzter_empfang", translation_key="letzter_empfang", icon="mdi:cloud-download",
         device_class=SensorDeviceClass.TIMESTAMP,
         wert=lambda a: datetime.fromtimestamp(a.letzter_empfang_ms / 1000, tz=timezone.utc)
@@ -180,7 +189,7 @@ class FahrtenbuchSensor(SensorEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _unrecorded_attributes = frozenset({"letzte_fahrten", "fahrzeuge", "orte", "geraete"})
+    _unrecorded_attributes = frozenset({"letzte_fahrten", "fahrzeuge", "orte", "geraete", "fahrer"})
     entity_description: FahrtenbuchSensorBeschreibung
 
     def __init__(self, fahrtenbuch: Fahrtenbuch, beschreibung: FahrtenbuchSensorBeschreibung) -> None:

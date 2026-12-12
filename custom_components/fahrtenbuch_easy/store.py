@@ -14,7 +14,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN
+from .const import DOMAIN, FILTER_ALLE
 from .pruefung import Sendung
 
 SPEICHER_VERSION = 1
@@ -66,12 +66,19 @@ class FahrtenSpeicher:
 
     def uebernehmen(self, sendung: Sendung, jetzt_ms: int, spuren_an: bool) -> bool:
         """Uebernimmt eine gepruefte Sendung. Rueckgabe: hat sich am Bestand etwas geaendert?"""
+        neu = sendung.device not in self.daten["devices"]
         geraet = self._geraet(sendung.device)
+        alte_app = geraet.get("app", "")
         geraet["app"] = sendung.app
         geraet["last_seen"] = jetzt_ms
         fahrten: dict[str, Any] = geraet["trips"]
         spuren = self.spuren.setdefault(sendung.device, {})
-        geaendert = False
+        # neues Handy oder neue App-Version: Geraeteliste und Fahrer-Filter neu auswerten
+        geaendert = neu or alte_app != sendung.app
+        # Fahrername: fehlt das Feld, bleibt der bisherige; "" entfernt ihn (Anzeige "Handy <n>")
+        if sendung.driver is not None and geraet.get("driver", "") != sendung.driver:
+            geraet["driver"] = sendung.driver
+            geaendert = True
 
         for fahrt in sendung.trips:
             spur = fahrt.pop("track", None)
@@ -142,12 +149,39 @@ class FahrtenSpeicher:
     def anzahl_fahrten(self) -> int:
         return sum(len(g.get("trips", {})) for g in self.daten["devices"].values())
 
+    def fahrer_namen(self) -> dict[str, str]:
+        """Anzeigename je Geraete-ID: gesendeter Fahrername, sonst "Handy <n>" (n = Reihenfolge der Kopplung).
+
+        Gleiche Namen auf zwei Handys sind derselbe Fahrer (eine Person, zwei Handys).
+        """
+        namen: dict[str, str] = {}
+        for nummer, (device, geraet) in enumerate(self.daten["devices"].items(), 1):
+            name = geraet.get("driver") if isinstance(geraet, dict) else None
+            namen[device] = name if isinstance(name, str) and name else f"Handy {nummer}"
+        return namen
+
     def geraete(self) -> list[dict[str, Any]]:
-        """Geraete ohne ihre Zufalls-ID: App-Version, zuletzt empfangen (ms), Zahl der Fahrten."""
+        """Geraete ohne ihre Zufalls-ID: Fahrer, App-Version, zuletzt empfangen (ms), Zahl der Fahrten."""
+        namen = self.fahrer_namen()
         return [
-            {"app": g.get("app", ""), "last_seen": g.get("last_seen", 0), "fahrten": len(g.get("trips", {}))}
-            for g in sorted(self.daten["devices"].values(), key=lambda g: -g.get("last_seen", 0))
+            {
+                "fahrer": namen[device],
+                "app": g.get("app", ""),
+                "last_seen": g.get("last_seen", 0),
+                "fahrten": len(g.get("trips", {})),
+            }
+            for device, g in sorted(self.daten["devices"].items(), key=lambda x: -x[1].get("last_seen", 0))
         ]
+
+    @property
+    def fahrer_filter(self) -> str:
+        """Gewaehlter Fahrer-Filter (Name oder FILTER_ALLE); uebersteht Neustarts."""
+        wert = self.daten.get("filter")
+        return wert if isinstance(wert, str) and wert else FILTER_ALLE
+
+    @fahrer_filter.setter
+    def fahrer_filter(self, wert: str) -> None:
+        self.daten["filter"] = wert
 
     def spuren_loeschen(self) -> bool:
         """Schalter "Spuren speichern" aus: alle gespeicherten Spuren entfernen."""
@@ -157,11 +191,12 @@ class FahrtenSpeicher:
         return True
 
     def alle_fahrten(self) -> list[dict[str, Any]]:
-        """Alle Fahrten aller Geraete (Kopien ohne Spur), mit Geraete-ID."""
+        """Alle Fahrten aller Geraete (Kopien ohne Spur), mit Geraete-ID und Fahrername."""
+        namen = self.fahrer_namen()
         ergebnis = []
         for device, geraet in self.daten["devices"].items():
             for fahrt in geraet.get("trips", {}).values():
-                ergebnis.append({**fahrt, "device": device})
+                ergebnis.append({**fahrt, "device": device, "fahrer": namen[device]})
         return ergebnis
 
     def spur(self, device: str, kennung: str) -> list | None:

@@ -29,6 +29,17 @@ views:
                   name: In der App unter Einstellungen > Home Assistant scannen
                   show_state: false
                   show_name: true
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.fahrtenbuch_easy_fahrer
+                above: 1
+            card:
+              type: entities
+              entities:
+                - entity: select.fahrtenbuch_easy_fahrer_filter
+                  name: Fahrer
+                  icon: mdi:account-filter
           - type: heading
             heading: Dieses Jahr
             icon: mdi:speedometer
@@ -126,12 +137,13 @@ views:
               columns: full
             content: |-
               {%- set fahrten = (state_attr('sensor.fahrtenbuch_easy_letzte_fahrt', 'letzte_fahrten') or [])[:5] -%}
+              {%- set mehrere = (states('sensor.fahrtenbuch_easy_fahrer') | int(0)) > 1 -%}
               {%- set art = {'business': '🟢 dienstlich', 'commute': '🔵 Arbeitsweg', 'personal': '⚪ privat', 'open': '🟠 offen'} -%}
               {%- if fahrten | count == 0 -%}
               Noch keine Fahrten. Sobald die App sendet, stehen sie hier.
               {%- else -%}
               {%- for f in fahrten %}
-              **{{ as_timestamp(f.start) | timestamp_custom('%d.%m. %H:%M') }}–{{ as_timestamp(f.ende) | timestamp_custom('%H:%M') }}** · **{{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km** · {{ art.get(f.kategorie, '🟠 offen') }}<br>{{ f.von or '–' }} → {{ f.nach or '–' }}{% if f.zweck %}<br>*{{ f.zweck }}*{% endif %}
+              **{{ as_timestamp(f.start) | timestamp_custom('%d.%m. %H:%M') }}–{{ as_timestamp(f.ende) | timestamp_custom('%H:%M') }}** · **{{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km** · {{ art.get(f.kategorie, '🟠 offen') }}{% if mehrere and f.fahrer %} · 👤 {{ f.fahrer }}{% endif %}<br>{{ f.von or '–' }} → {{ f.nach or '–' }}{% if f.zweck %}<br>*{{ f.zweck }}*{% endif %}
               {% if not loop.last %}
               ---
               {% endif %}
@@ -150,17 +162,29 @@ views:
           - type: heading
             heading: Letzte 50 Fahrten
             icon: mdi:format-list-bulleted
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.fahrtenbuch_easy_fahrer
+                above: 1
+            card:
+              type: entities
+              entities:
+                - entity: select.fahrtenbuch_easy_fahrer_filter
+                  name: Fahrer
+                  icon: mdi:account-filter
           - type: markdown
             grid_options:
               columns: full
             content: |-
               {%- set fahrten = state_attr('sensor.fahrtenbuch_easy_letzte_fahrt', 'letzte_fahrten') or [] -%}
+              {%- set mehrere = (states('sensor.fahrtenbuch_easy_fahrer') | int(0)) > 1 -%}
               {%- set art = {'business': '🟢 dienstlich', 'commute': '🔵 Arbeitsweg', 'personal': '⚪ privat', 'open': '🟠 offen'} -%}
               {%- if fahrten | count == 0 -%}
               Noch keine Fahrten.
               {%- else -%}
               {%- for f in fahrten %}
-              **{{ as_timestamp(f.start) | timestamp_custom('%d.%m.%Y %H:%M') }}–{{ as_timestamp(f.ende) | timestamp_custom('%H:%M') }}** · **{{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km** · {{ art.get(f.kategorie, '🟠 offen') }}<br>{{ f.von or '–' }} → {{ f.nach or '–' }}{% if f.zweck %}<br>*{{ f.zweck }}*{% endif %}{% if f.fahrzeug %} · {{ f.fahrzeug }}{% endif %}
+              **{{ as_timestamp(f.start) | timestamp_custom('%d.%m.%Y %H:%M') }}–{{ as_timestamp(f.ende) | timestamp_custom('%H:%M') }}** · **{{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km** · {{ art.get(f.kategorie, '🟠 offen') }}{% if mehrere and f.fahrer %} · 👤 {{ f.fahrer }}{% endif %}<br>{{ f.von or '–' }} → {{ f.nach or '–' }}{% if f.zweck %}<br>*{{ f.zweck }}*{% endif %}{% if f.fahrzeug %} · {{ f.fahrzeug }}{% endif %}
               {% if not loop.last %}
               ---
               {% endif %}
@@ -176,18 +200,19 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Fahrzeuge im Jahr
+            heading: Fahrzeuge im Jahr (alle Handys)
             icon: mdi:car-multiple
           - type: markdown
             grid_options:
               columns: full
             content: |-
-              {%- set fz = state_attr('sensor.fahrtenbuch_easy_km_jahr', 'fahrzeuge') or [] -%}
+              {%- set fz = state_attr('sensor.fahrtenbuch_easy_fahrer', 'fahrzeuge') or [] -%}
+              {%- set mehrere = (states('sensor.fahrtenbuch_easy_fahrer') | int(0)) > 1 -%}
               {%- if fz | count == 0 -%}
               Noch keine Fahrten in diesem Jahr.
               {%- else -%}
               {%- for f in fz %}
-              🚗 **{{ f.fahrzeug }}**<br>{{ f.fahrten }} {{ 'Fahrt' if f.fahrten == 1 else 'Fahrten' }} · {{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km
+              🚗 **{{ f.fahrzeug }}**{% if f.kennzeichen and f.kennzeichen != f.fahrzeug %} · {{ f.kennzeichen }}{% endif %}<br>{{ f.fahrten }} {{ 'Fahrt' if f.fahrten == 1 else 'Fahrten' }} · {{ '%.1f' | format(f.km | float(0)) | replace('.', ',') }} km{% if mehrere %}{% for p in f.fahrer or [] %}<br>👤 {{ p.fahrer }}: {{ '%.1f' | format(p.km | float(0)) | replace('.', ',') }} km{% endfor %}{% endif %}
               {% endfor -%}
               {%- endif -%}
       - type: grid
@@ -221,6 +246,17 @@ views:
           - type: heading
             heading: Pendlerpauschale (Grundlage)
             icon: mdi:office-building-marker
+          - type: conditional
+            conditions:
+              - condition: numeric_state
+                entity: sensor.fahrtenbuch_easy_fahrer
+                above: 1
+            card:
+              type: entities
+              entities:
+                - entity: select.fahrtenbuch_easy_fahrer_filter
+                  name: Fahrer
+                  icon: mdi:account-filter
           - type: tile
             entity: sensor.fahrtenbuch_easy_arbeitstage_jahr
             name: Arbeitstage
@@ -302,6 +338,10 @@ views:
             entity: sensor.fahrtenbuch_easy_letzter_empfang
             name: Letzter Empfang
             color: indigo
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_fahrer
+            name: Fahrer
+            color: teal
           - type: markdown
             grid_options:
               columns: full
@@ -311,12 +351,12 @@ views:
               Noch kein Gerät gekoppelt. Den Kopplungscode unten in der App unter Einstellungen > Home Assistant scannen.
               {%- else -%}
               {%- for g in geraete %}
-              📱 **{{ g.geraet }}**{% if g.app %} · {{ g.app }}{% endif %}<br>{% if g.zuletzt %}zuletzt empfangen {{ as_timestamp(g.zuletzt) | timestamp_custom('%d.%m.%Y %H:%M') }}{% else %}noch nichts empfangen{% endif %} · {{ g.fahrten }} {{ 'Fahrt' if g.fahrten == 1 else 'Fahrten' }}
+              📱 **{{ g.fahrer or g.geraet }}**{% if g.app %} · {{ g.app }}{% endif %}<br>{% if g.zuletzt %}zuletzt empfangen {{ as_timestamp(g.zuletzt) | timestamp_custom('%d.%m.%Y %H:%M') }}{% else %}noch nichts empfangen{% endif %} · {{ g.fahrten }} {{ 'Fahrt' if g.fahrten == 1 else 'Fahrten' }}
               {% endfor -%}
               {%- endif -%}
           - type: picture-entity
             entity: image.fahrtenbuch_easy_kopplungscode
-            name: Kopplungscode (weiteres Gerät koppeln)
+            name: Weiteres Handy koppeln (gleichen Code scannen, Name in der App)
             show_state: false
             show_name: true
             grid_options:

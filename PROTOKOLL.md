@@ -30,14 +30,15 @@ bei keinem erreichbaren Weg alles in der Warteschlange.
 Body:
 
     {"v":1,"sent":<epoch ms>,"device":"<Zufalls-ID der Installation>","app":"android 1.2.0",
-     "full":false,"trips":[<Fahrt>...],"deleted":["<id>",...],"settings":{"tracks":<bool>}}
+     "driver":"<Name des Fahrers>","full":false,"trips":[<Fahrt>...],"deleted":["<id>",...],
+     "settings":{"tracks":<bool>}}
 
-`settings` ist optional (ab Integration 0.4.0, §4).
+`settings` ist optional (ab Integration 0.4.0, §4). `driver` ist optional (ab Integration 0.5.0, §2a).
 
 Fahrt:
 
     {"id":"<stabile ID>","rev":"<Änderungsmarke, z. B. Hash>","start":<ms>,"end":<ms>,"km":<Zahl>,
-     "category":"business|commute|personal|open","purpose":"","partner":"","vehicle":"","from":"","to":"",
+     "category":"business|commute|personal|open","purpose":"","partner":"","vehicle":"","plate":"","from":"","to":"",
      "cancelled":false,"manual":false,"track":[[lat,lon,ms],...]}
 
 - `track` nur, wenn die letzte Antwort `"tracks":true` meldete (Schalter „Standortverlauf speichern“ in der
@@ -46,6 +47,24 @@ Fahrt:
   entfernt Fahrten dieses Geräts, die fehlen. Versand in Teilen: höchstens 500 Fahrten je Anfrage, nur die
   letzte Anfrage eines Vollabgleichs trägt `full:true` und zusätzlich `"ids":[alle IDs]`.
 - Stornierte Fahrten (Finanzamt-Modus) werden mit `cancelled:true` gesendet und nicht mitgezählt.
+
+- `plate` (Kennzeichen, optional, ab 0.5.0): nur, wenn es in der App schon zum Fahrzeug gehört. Die
+  Integration fasst Fahrzeuge aller Handys zusammen: gleicher Name (ohne Groß/klein, Leer- und Satzzeichen)
+  oder gleiches Kennzeichen = dasselbe Fahrzeug.
+
+### 2a. Mehrere Handys: `driver` (ab Integration 0.5.0)
+
+Mehrere Handys koppeln mit demselben QR-Code; jedes sendet mit eigener `device`-ID. `driver` ist der Name,
+unter dem die Fahrten dieses Handys im Dashboard stehen („Wer fährt mit diesem Handy?“ in der App).
+
+- Nur Text zählt. Die Integration entfernt Steuer- und Formatzeichen sowie `<` und `>`, fasst Leerraum
+  zusammen, trimmt und kürzt auf 40 Zeichen. Zahl, `null`, Objekt oder fehlendes Feld: der bisher gespeicherte
+  Name bleibt (alte Apps ändern nichts). Leerer Text (auch nach dem Bereinigen) entfernt den Namen.
+- Ohne Namen heißt ein Handy „Handy <n>“ (Reihenfolge der ersten Sendung). Gleicher Name auf zwei Handys =
+  derselbe Fahrer.
+- Der Name gilt je Handy für alle seine Fahrten. Ändert die App den Namen, sendet sie einen Vollabgleich
+  (`full:true`, §2); die Integration übernimmt den Namen schon aus der ersten Anfrage.
+- Die Anfrage wird wegen `driver` nie abgelehnt.
 
 ## 3. Prüfung in der Integration (nie Absturz, nie erfundener Wert)
 

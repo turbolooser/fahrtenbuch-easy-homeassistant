@@ -10,13 +10,16 @@ import hashlib
 import hmac
 import json
 import math
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
 from .const import (
     FRUEHESTER_ZEITPUNKT_MS,
     KATEGORIEN,
+    FILTER_ALLE,
     MAX_BODY_BYTES,
+    MAX_FAHRER,
     MAX_FAHRTEN,
     MAX_ID,
     MAX_KM,
@@ -51,6 +54,8 @@ class Sendung:
     ids: list[str] | None = None
     # Wunsch der App fuer den Schalter "Standortverlauf speichern" (settings.tracks); None = keiner
     tracks: bool | None = None
+    # Fahrername (PROTOKOLL.md §2, ab 0.5.0): None = nicht gesendet (unveraendert), "" = kein Name
+    driver: str | None = None
 
 
 def signatur(key: bytes, body: bytes) -> str:
@@ -84,6 +89,25 @@ def _einstellung_spuren(daten: dict[str, Any]) -> bool | None:
         return None
     wert = einstellungen.get("tracks")
     return wert if isinstance(wert, bool) else None
+
+
+def bereinige_fahrer(wert: Any) -> str | None:
+    """Fahrername der App: nur Text; Steuer-/Formatzeichen und spitze Klammern raus, Leerraum
+    zusammengefasst, getrimmt, hoechstens MAX_FAHRER Zeichen. Kein Text (fehlt, Zahl, null) -> None."""
+    if not isinstance(wert, str):
+        return None
+    zeichen = []
+    for z in wert[: MAX_FAHRER * 20]:
+        if z in "<>":
+            continue
+        if z.isspace():
+            zeichen.append(" ")
+        elif not unicodedata.category(z).startswith("C"):
+            zeichen.append(z)
+    name = " ".join("".join(zeichen).split())[:MAX_FAHRER].strip()
+    if name == FILTER_ALLE:
+        name = f"{name} (Name)"
+    return name
 
 
 def pruefe_body(key: bytes, body: bytes, kopf: str | None, jetzt_ms: int) -> Sendung:
@@ -127,7 +151,8 @@ def pruefe_body(key: bytes, body: bytes, kopf: str | None, jetzt_ms: int) -> Sen
         raise Abgelehnt(400, "bad_ids")
 
     sendung = Sendung(
-        device=device, app=app[:MAX_TEXT], full=full, deleted=deleted, ids=ids, tracks=_einstellung_spuren(daten)
+        device=device, app=app[:MAX_TEXT], full=full, deleted=deleted, ids=ids, tracks=_einstellung_spuren(daten),
+        driver=bereinige_fahrer(daten.get("driver")),
     )
     for roh in trips:
         fahrt, grund = pruefe_fahrt(roh, jetzt_ms)

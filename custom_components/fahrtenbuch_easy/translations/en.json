@@ -85,6 +85,9 @@
       },
       "fahrten_gespeichert": {
         "name": "Stored trips"
+      },
+      "fahrer": {
+        "name": "Drivers"
       }
     },
     "image": {
@@ -108,6 +111,12 @@
           "1": "1 year",
           "3": "3 years",
           "10": "10 years"
+        }
+      },
+      "fahrer_filter": {
+        "name": "Driver filter",
+        "state": {
+          "alle": "All"
         }
       }
     },

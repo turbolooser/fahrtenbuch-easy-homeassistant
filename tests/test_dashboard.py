@@ -33,6 +33,7 @@ def test_dashboard_entitaeten_existieren_als_ids():
         "switch.fahrtenbuch_easy_spuren",
         "switch.fahrtenbuch_easy_orte",
         "select.fahrtenbuch_easy_aufbewahrung",
+        "select.fahrtenbuch_easy_fahrer_filter",
         "button.fahrtenbuch_easy_alle_daten_loeschen",
     }
     from custom_components.fahrtenbuch_easy.const import STATISTIKEN
@@ -152,6 +153,31 @@ async def test_markdown_mit_fahrten(hass, hass_client_no_auth):
     assert "🟠 offen" in alles
     assert "Standardfahrzeug" in alles
     assert "Kunde Nord" in alles
+
+
+async def test_markdown_mehrere_fahrer(hass, hass_client_no_auth):
+    """Mit zwei Fahrern: Fahrer-Chip in der Liste, km je Fahrer am Fahrzeug, Name je Handy; HTML entschaerft."""
+    eintrag = await einrichten(hass)
+    client = await hass_client_no_auth()
+    await senden(client, eintrag, body([fahrt("a", km=4, vehicle="Golf")], device="h1", driver="Thomas"))
+    await senden(client, eintrag, body([fahrt("b", km=6, vehicle="golf")], device="h2", driver="<i>Anna</i>"))
+    await hass.async_block_till_done()
+    texte = _markdown_rendern(hass)
+    _ohne_platzhalter(texte)
+    alles = "\n".join(texte)
+    assert "👤 Thomas" in alles and "👤 iAnna/i" in alles
+    assert "👤 Thomas: 4,0 km" in alles and "10,0 km" in alles
+    assert "<i>" not in alles
+    assert "📱 **Thomas**" in alles
+
+
+async def test_markdown_ein_fahrer_ohne_chip(hass, hass_client_no_auth):
+    eintrag = await einrichten(hass)
+    client = await hass_client_no_auth()
+    await senden(client, eintrag, body([fahrt("a", km=4)]))
+    await hass.async_block_till_done()
+    alles = "\n".join(_markdown_rendern(hass))
+    assert "👤" not in alles
 
 
 def test_changelog_zur_version():

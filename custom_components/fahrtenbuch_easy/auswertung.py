@@ -45,6 +45,10 @@ class Auswertung:
     fahrten_arbeitsweg: int = 0
     einfache_entfernung_km: float = 0.0
     entfernungskilometer_jahr: float = 0.0
+    # Mehrere Handys (ab 0.5.0): immer ueber alle Fahrer, unabhaengig vom Filter
+    fahrer_filter: str = "alle"
+    fahrer_liste: list[dict[str, Any]] = field(default_factory=list)
+    fahrzeuge_alle: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _lokal(ms: int, zone: tzinfo) -> datetime:
@@ -61,6 +65,7 @@ def _kurz(fahrt: dict[str, Any], zone: tzinfo) -> dict[str, Any]:
         "kategorie": fahrt["category"],
         "zweck": fahrt.get("purpose", ""),
         "fahrzeug": fahrt.get("vehicle", ""),
+        "fahrer": fahrt.get("fahrer", ""),
     }
 
 
@@ -128,6 +133,99 @@ def auswerten(fahrten: list[dict[str, Any]], jetzt: datetime, mit_orten: bool) -
             for ort, anzahl in orte.most_common(ANZAHL_ORTE)
         ]
     return a
+
+
+def _schluessel(text: Any) -> str:
+    """Vergleichsform fuer Fahrzeugname und Kennzeichen: ohne Gross/klein, Leer- und Bindestriche."""
+    if not isinstance(text, str):
+        return ""
+    return "".join(z for z in text.casefold() if z.isalnum())
+
+
+def fahrzeuge_gemeinsam(fahrten: list[dict[str, Any]], jetzt: datetime) -> list[dict[str, Any]]:
+    """Fahrzeuge des laufenden Jahres ueber alle Handys zusammengefasst, mit km je Fahrer.
+
+    Dasselbe Fahrzeug: gleicher Name (ohne Gross/klein und Leerzeichen) oder gleiches Kennzeichen
+    (`plate`, falls die App es sendet). Fahrten ohne Name und Kennzeichen: "Standardfahrzeug".
+    Stornierte Fahrten zaehlen nicht.
+    """
+    zone = jetzt.tzinfo or timezone.utc
+    eltern: dict[str, str] = {}
+
+    def wurzel(k: str) -> str:
+        while eltern.setdefault(k, k) != k:
+            eltern[k] = eltern[eltern[k]]
+            k = eltern[k]
+        return k
+
+    def verbinden(a: str, b: str) -> None:
+        eltern[wurzel(a)] = wurzel(b)
+
+    jahr = [
+        f for f in fahrten
+        if not f.get("cancelled") and _lokal(f["start"], zone).year == jetzt.year
+    ]
+    schluessel_je_fahrt: list[str] = []
+    for f in jahr:
+        name, kennz = _schluessel(f.get("vehicle")), _schluessel(f.get("plate"))
+        knoten = [k for k in (f"n:{name}" if name else "", f"p:{kennz}" if kennz else "") if k]
+        if not knoten:
+            knoten = ["n:"]
+        for k in knoten[1:]:
+            verbinden(knoten[0], k)
+        wurzel(knoten[0])
+        schluessel_je_fahrt.append(knoten[0])
+
+    gruppen: dict[str, dict[str, Any]] = {}
+    for f, k in zip(jahr, schluessel_je_fahrt):
+        g = gruppen.setdefault(
+            wurzel(k), {"namen": Counter(), "kennzeichen": Counter(), "km": 0.0, "fahrten": 0, "fahrer": defaultdict(float)}
+        )
+        if f.get("vehicle"):
+            g["namen"][f["vehicle"]] += 1
+        if f.get("plate"):
+            g["kennzeichen"][f["plate"]] += 1
+        g["km"] += f["km"]
+        g["fahrten"] += 1
+        g["fahrer"][f.get("fahrer", "")] += f["km"]
+
+    ergebnis = []
+    for g in sorted(gruppen.values(), key=lambda g: -g["km"]):
+        if g["namen"]:
+            name = g["namen"].most_common(1)[0][0]
+        elif g["kennzeichen"]:
+            name = g["kennzeichen"].most_common(1)[0][0]
+        else:
+            name = OHNE_FAHRZEUG
+        ergebnis.append(
+            {
+                "fahrzeug": name,
+                "kennzeichen": g["kennzeichen"].most_common(1)[0][0] if g["kennzeichen"] else "",
+                "km": round(g["km"], 1),
+                "fahrten": g["fahrten"],
+                "fahrer": [
+                    {"fahrer": fahrer, "km": round(km, 1)}
+                    for fahrer, km in sorted(g["fahrer"].items(), key=lambda x: (-x[1], x[0]))
+                ],
+            }
+        )
+    return ergebnis
+
+
+def fahrer_uebersicht(
+    fahrten: list[dict[str, Any]], namen: list[str], jetzt: datetime
+) -> list[dict[str, Any]]:
+    """Je Fahrer (auch ohne Fahrten): Fahrten und km im laufenden Jahr, ohne Stornos."""
+    zone = jetzt.tzinfo or timezone.utc
+    werte = {n: {"fahrer": n, "fahrten_jahr": 0, "km_jahr": 0.0} for n in namen}
+    for f in fahrten:
+        if f.get("cancelled") or f.get("fahrer") not in werte:
+            continue
+        if _lokal(f["start"], zone).year != jetzt.year:
+            continue
+        werte[f["fahrer"]]["fahrten_jahr"] += 1
+        werte[f["fahrer"]]["km_jahr"] += f["km"]
+    return [{**w, "km_jahr": round(w["km_jahr"], 1)} for w in werte.values()]
 
 
 def stundensummen(

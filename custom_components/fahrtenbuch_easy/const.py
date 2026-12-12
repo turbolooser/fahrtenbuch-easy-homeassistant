@@ -33,9 +33,11 @@ MAX_KM = 2000
 MAX_TEXT = 500
 MAX_ID = 200
 MAX_SPURPUNKTE = 20_000
+MAX_FAHRER = 40  # Zeichen des Fahrernamens (Feld `driver`, ab 0.5.0)
+FILTER_ALLE = "alle"  # Option des Fahrer-Filters fuer alle Fahrer
 
 KATEGORIEN = ("business", "commute", "personal", "open")
-TEXTFELDER = ("purpose", "partner", "vehicle", "from", "to")
+TEXTFELDER = ("purpose", "partner", "vehicle", "plate", "from", "to")
 
 # Langzeitstatistik (externe Statistik, Quelle = DOMAIN)
 STATISTIKEN = {

@@ -58,6 +58,24 @@ und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz a
 - **Orte-Rangliste** (Standard an): häufigste Ziele des Jahres als Attribut `orte` am Sensor „km Jahr“.
 - **Aufbewahrung**: unbegrenzt, 1, 3 oder 10 Jahre; ältere Fahrten werden automatisch gelöscht.
 
+## Mehrere Handys
+
+Eine Home-Assistant-Instanz nimmt Fahrten von beliebig vielen Handys an, zum Beispiel von dir, deiner
+Partnerin und deinem Sohn, auch mit demselben Auto.
+
+1. Auf jedem Handy in der App unter Einstellungen → Verbindungen → Home Assistant **denselben QR-Code**
+   scannen (Dashboard → Einstellungen → „Weiteres Handy koppeln“).
+2. In der App den **Namen** eintragen („Wer fährt mit diesem Handy?“). Er steht danach an jeder Fahrt dieses
+   Handys. Ohne Namen heißt ein Handy „Handy 1“, „Handy 2“ … Wird der Name geändert, sendet die App alle
+   Fahrten neu und alle tragen den neuen Namen.
+3. Im Dashboard erscheint ab zwei Fahrern die Auswahl **Fahrer** (`select.fahrtenbuch_easy_fahrer_filter`,
+   „Alle“ oder ein Name). Kennzahlen, Kilometer je Monat, Aufteilung, Fahrtenliste und Steuer zeigen dann nur
+   diesen Fahrer. Der Reiter **Fahrzeuge** zeigt immer alle Handys zusammen: gleicher Fahrzeugname (Groß- und
+   Kleinschreibung egal) oder gleiches Kennzeichen ist dasselbe Fahrzeug, mit km je Fahrer.
+
+Hinweis: Die Langzeitstatistik (`fahrtenbuch_easy:km_*`) folgt der Auswahl; nach „Alle“ zeigt sie wieder alle
+Fahrten. Zwei Handys mit gleichem Namen gelten als ein Fahrer.
+
 ## Entitäten
 
 | Entität | Inhalt |
@@ -70,7 +88,9 @@ und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz a
 | `sensor.fahrtenbuch_easy_zweck_offen` | Fahrten ohne zugeordnete Kategorie |
 | `sensor.fahrtenbuch_easy_arbeitstage_jahr` | Tage mit Arbeitsweg- oder Dienstfahrt im Jahr |
 | `sensor.fahrtenbuch_easy_entfernungskilometer_jahr` | Tage mit Arbeitsweg × mittlere einfache Entfernung (Grundlage Pendlerpauschale, keine Steuerberatung) |
-| `sensor.fahrtenbuch_easy_geraete` | Zahl der gekoppelten Geräte |
+| `sensor.fahrtenbuch_easy_geraete` | Zahl der gekoppelten Geräte; Attribut `geraete` (Fahrer, App-Version, letzter Empfang, Fahrten) |
+| `sensor.fahrtenbuch_easy_fahrer` | Zahl der Fahrer; Attribute `filter`, `fahrer` (Fahrten und km im Jahr je Fahrer), `fahrzeuge` (alle Handys zusammen, km je Fahrer) |
+| `select.fahrtenbuch_easy_fahrer_filter` | Fahrer-Filter des Dashboards („Alle“ oder ein Name) |
 | `sensor.fahrtenbuch_easy_letzte_fahrt` | Ende der letzten Fahrt; Attribute von, nach, km, `letzte_fahrten` (letzte 50) |
 | `image.fahrtenbuch_easy_kopplungscode` | QR-Code zum Koppeln |
 
@@ -92,7 +112,7 @@ Beispiel, weil der Pfad schon belegt ist):
 
 Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste → Fahrtenbuch Easy):
 
-- **Gekoppelte Geräte**: App-Version, letzter Empfang und Zahl der Fahrten je Gerät; dazu der Kopplungscode für
+- **Gekoppelte Geräte**: Fahrername, App-Version, letzter Empfang und Zahl der Fahrten je Gerät; dazu der Kopplungscode für
   ein weiteres Gerät.
 - **Standortverlauf speichern**, **Orte-Rangliste**, **Aufbewahrung**: dieselben Optionen wie unter „Konfigurieren“,
   als Schalter und Auswahl (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
@@ -103,6 +123,17 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
 - Einen Export gibt es bewusst nicht.
 
 ## Änderungen
+
+### 0.5.0
+
+- **Mehrere Handys mit Namen**: jedes Handy sendet den Namen des Fahrers mit (App: „Wer fährt mit diesem
+  Handy?“). Jede Fahrt zeigt im Dashboard, wer gefahren ist.
+- Neue Auswahl **Fahrer** im Dashboard: Kennzahlen, Monatsdiagramm, Aufteilung, Fahrtenliste und Steuer
+  zeigen „Alle“ oder einen Fahrer.
+- Reiter **Fahrzeuge**: dasselbe Auto von mehreren Handys wird zusammengefasst (gleicher Name oder gleiches
+  Kennzeichen), mit km je Fahrer.
+- Reiter **Einstellungen**: gekoppelte Handys mit Fahrernamen; neuer Sensor „Fahrer“.
+- Ältere Apps ohne Namen funktionieren unverändert („Handy 1“, „Handy 2“ …).
 
 ### 0.4.1
 
@@ -205,6 +236,23 @@ internal URL); the app tries them itself and queues trips while none is reachabl
 **Options:** store tracks (off by default; turning it off deletes stored tracks), place ranking (on by
 default), retention (unlimited, 1, 3 or 10 years).
 
+## Several phones
+
+One Home Assistant instance accepts trips from any number of phones (for example you, your partner and your
+son), also with the same car.
+
+1. On every phone, scan **the same QR code** in the app under Settings → Connections → Home Assistant
+   (dashboard → Settings → “Weiteres Handy koppeln”).
+2. Enter the **name** in the app (“Who drives with this phone?”). It is shown at every trip of that phone.
+   Without a name a phone is called “Handy 1”, “Handy 2” … When the name changes, the app resends all trips.
+3. With two or more drivers the dashboard shows the select **Driver** (`select.fahrtenbuch_easy_fahrer_filter`,
+   “All” or one name). Key figures, kilometres per month, split, trip list and tax then show only that driver.
+   The **Vehicles** tab always combines all phones: the same vehicle name (case-insensitive) or the same licence
+   plate is the same vehicle, with km per driver.
+
+Note: the long-term statistics (`fahrtenbuch_easy:km_*`) follow the selection. Two phones with the same name
+count as one driver.
+
 ## Dashboard
 
 The integration adds the dashboard **Fahrtenbuch Easy** to the sidebar (tabs Overview, Trips, Vehicles,
@@ -226,6 +274,17 @@ options as entities (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_
 everything). There is deliberately no export.
 
 ## Changelog
+
+### 0.5.0
+
+- **Several phones with names**: every phone sends the driver's name (app: “Who drives with this phone?”).
+  Every trip in the dashboard shows who drove.
+- New **Driver** select in the dashboard: key figures, monthly chart, split, trip list and tax show “All” or
+  one driver.
+- **Vehicles** tab: the same car from several phones is combined (same name or same licence plate), with km
+  per driver.
+- **Settings** tab: paired phones with driver names; new sensor “Drivers”.
+- Older apps without a name keep working (“Handy 1”, “Handy 2” …).
 
 ### 0.4.1
 

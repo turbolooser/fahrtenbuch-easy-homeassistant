@@ -10,8 +10,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
-from .auswertung import Auswertung, auswerten
+from .auswertung import Auswertung, auswerten, fahrer_uebersicht, fahrzeuge_gemeinsam
 from .const import (
+    FILTER_ALLE,
     OPT_AUFBEWAHRUNG,
     OPT_ORTE,
     OPT_SPUREN,
@@ -40,6 +41,9 @@ class Fahrtenbuch:
         self.auswertung_ok = True
         self.wege: list[str] = []
         self.signal = SIGNAL_AKTUALISIERT.format(entry.entry_id)
+        # Fahrten, die der Fahrer-Filter durchlaesst (Grundlage von Sensoren und Statistik)
+        self.gefiltert: list[dict[str, Any]] = []
+        self.fahrer: list[str] = []
 
     @property
     def spuren_an(self) -> bool:
@@ -66,7 +70,19 @@ class Fahrtenbuch:
         if geaendert:
             await self.speicher.async_speichern()
         self._auswerten()
-        await async_statistik_schreiben(self.hass, self.speicher.alle_fahrten())
+        await async_statistik_schreiben(self.hass, self.gefiltert)
+
+    @property
+    def filter_optionen(self) -> list[str]:
+        return [FILTER_ALLE, *self.fahrer]
+
+    async def async_filter_setzen(self, option: str) -> None:
+        """Fahrer-Filter des Dashboards: Kennzahlen, Statistik, Liste zeigen nur diesen Fahrer."""
+        if option not in self.filter_optionen or option == self.speicher.fahrer_filter:
+            return
+        self.speicher.fahrer_filter = option
+        await self.speicher.async_speichern()
+        await self.async_neu_auswerten()
 
     async def async_sendung_uebernehmen(self, sendung: Sendung, jetzt_ms: int) -> bool:
         """Uebernimmt eine Sendung. Rueckgabe: ist der Standortverlauf danach an (Antwort `tracks`)?
@@ -114,17 +130,31 @@ class Fahrtenbuch:
 
     async def async_neu_auswerten(self) -> None:
         self._auswerten()
-        await async_statistik_schreiben(self.hass, self.speicher.alle_fahrten())
+        await async_statistik_schreiben(self.hass, self.gefiltert)
 
     def _auswerten(self) -> None:
         try:
-            self.auswertung = auswerten(self.speicher.alle_fahrten(), dt_util.now(), self.orte_an)
+            jetzt = dt_util.now()
+            alle = self.speicher.alle_fahrten()
+            # Fahrer in Kopplungsreihenfolge, gleiche Namen einmal
+            self.fahrer = list(dict.fromkeys(self.speicher.fahrer_namen().values()))
+            wahl = self.speicher.fahrer_filter
+            if wahl != FILTER_ALLE and wahl not in self.fahrer:
+                # Fahrer gibt es nicht mehr (umbenannt, Daten geloescht): zurueck auf alle, nichts erfinden
+                wahl = FILTER_ALLE
+                self.speicher.fahrer_filter = FILTER_ALLE
+            self.gefiltert = alle if wahl == FILTER_ALLE else [f for f in alle if f.get("fahrer") == wahl]
+            self.auswertung = auswerten(self.gefiltert, jetzt, self.orte_an)
+            self.auswertung.fahrer_filter = wahl
+            self.auswertung.fahrer_liste = fahrer_uebersicht(alle, self.fahrer, jetzt)
+            self.auswertung.fahrzeuge_alle = fahrzeuge_gemeinsam(alle, jetzt)
             self.auswertung.geraete = len(self.speicher.daten.get("devices", {}))
             liste = self.speicher.geraete()
             zone = dt_util.get_default_time_zone()
             self.auswertung.geraete_liste = [
                 {
                     "geraet": f"Gerät {nummer}",
+                    "fahrer": g["fahrer"],
                     "app": g["app"],
                     "zuletzt": dt_util.utc_from_timestamp(g["last_seen"] / 1000)
                     .astimezone(zone)
@@ -144,4 +174,5 @@ class Fahrtenbuch:
             _LOGGER.exception("Auswertung fehlgeschlagen")
             self.auswertung = Auswertung()
             self.auswertung_ok = False
+            self.gefiltert = []
         async_dispatcher_send(self.hass, self.signal)
