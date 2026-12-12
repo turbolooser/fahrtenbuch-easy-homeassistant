@@ -5,7 +5,7 @@
 Diese Integration holt die Fahrten der App **Fahrtenbuch Easy** (iOS und Android) in die **eigene**
 Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offene Zwecke, Arbeitstage,
 letzte Fahrt), Langzeitstatistik der Kilometer und ein fertiges Dashboard „Fahrtenbuch Easy“ in der Seitenleiste
-mit den Reitern Übersicht, Fahrten, Fahrzeuge und Steuer.
+mit den Reitern Übersicht, Fahrten, Fahrzeuge, Steuer und Einstellungen.
 
 **Pro-Funktion.** Die Kopplung mit Home Assistant ist eine Pro-Funktion der App Fahrtenbuch Easy. Sie ist bereits eingebaut und noch nicht für alle freigeschaltet; sobald Fahrtenbuch Easy Pro angeboten wird, funktioniert die Integration nur zusammen mit der Pro-Version der App.
 
@@ -88,7 +88,30 @@ Beispiel, weil der Pfad schon belegt ist):
 2. Dashboard öffnen → Stift → drei Punkte → **Raw-Konfigurationseditor**.
 3. Den Inhalt von [`dashboard.yaml`](dashboard.yaml) einfügen (alles ersetzen) und speichern.
 
+## Einstellungen
+
+Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste → Fahrtenbuch Easy):
+
+- **Gekoppelte Geräte**: App-Version, letzter Empfang und Zahl der Fahrten je Gerät; dazu der Kopplungscode für
+  ein weiteres Gerät.
+- **Spuren speichern**, **Orte-Rangliste**, **Aufbewahrung**: dieselben Optionen wie unter „Konfigurieren“,
+  als Schalter und Auswahl (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
+  `select.fahrtenbuch_easy_aufbewahrung`).
+- **Alle Fahrtdaten löschen** (`button.fahrtenbuch_easy_alle_daten_loeschen`, mit Rückfrage): löscht alle
+  Fahrten, Spuren und die Kilometer-Statistik dieser Integration. Die Kopplung bleibt; die App sendet danach
+  von selbst alle Fahrten neu.
+- Einen Export gibt es bewusst nicht.
+
 ## Änderungen
+
+### 0.3.0
+
+- Neuer Reiter **Einstellungen** im Dashboard: gekoppelte Geräte mit App-Version und letztem Empfang,
+  gespeicherte Fahrten und Spuren, Kopplungscode, Schalter „Spuren speichern“ und „Orte-Rangliste“ sowie die
+  Auswahl „Aufbewahrung“ als Entitäten (gleich mit dem Options-Dialog).
+- Knopf **Alle Fahrtdaten löschen** (mit Rückfrage): löscht Fahrten, Spuren und die Kilometer-Statistik, die
+  Kopplung bleibt. Die App sendet danach von selbst alles neu (Protokoll: Feld `epoch` in der Antwort).
+- Bewusst kein Export: die Fahrten bleiben in Home Assistant.
 
 ### 0.2.0
 
@@ -172,7 +195,7 @@ default), retention (unlimited, 1, 3 or 10 years).
 ## Dashboard
 
 The integration adds the dashboard **Fahrtenbuch Easy** to the sidebar (tabs Overview, Trips, Vehicles,
-Tax). To customise it, create a new dashboard from scratch, open the raw configuration editor and paste
+Tax, Settings). To customise it, create a new dashboard from scratch, open the raw configuration editor and paste
 [`dashboard.yaml`](dashboard.yaml).
 
 ## Privacy
@@ -181,7 +204,24 @@ Your trips stay in your own Home Assistant instance. There is no vendor server i
 directly to your instance (through Home Assistant Cloud forwarding if you use it). Anyone who sees the QR
 code can submit trips; to re-pair, delete and re-add the integration.
 
+## Settings
+
+In the dashboard tab **Settings**: paired devices (app version, last receipt, trips), the pairing code, the
+options as entities (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
+`select.fahrtenbuch_easy_aufbewahrung`) and **Delete all trip data**
+(`button.fahrtenbuch_easy_alle_daten_loeschen`, with confirmation; the pairing stays and the app resends
+everything). There is deliberately no export.
+
 ## Changelog
+
+### 0.3.0
+
+- New **Settings** tab in the dashboard: paired devices with app version and last receipt, stored trips and
+  tracks, pairing code, the switches “Store tracks” and “Place ranking” and the “Retention” select as entities
+  (in sync with the options dialog).
+- Button **Delete all trip data** (with confirmation): deletes trips, tracks and the kilometre statistics; the
+  pairing stays. The app then resends everything by itself (protocol: `epoch` field in the response).
+- Deliberately no export: trips stay in Home Assistant.
 
 ### 0.2.0
 

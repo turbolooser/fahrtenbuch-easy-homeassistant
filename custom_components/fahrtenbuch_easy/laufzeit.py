@@ -84,6 +84,15 @@ class Fahrtenbuch:
         else:
             self._auswerten()  # Jahres-/Monatswechsel
 
+    async def async_alles_loeschen(self) -> None:
+        """Knopf "Alle Fahrtdaten loeschen": Fahrten, Spuren und Langzeitstatistik weg, Kopplung bleibt.
+
+        Die neue epoch in der naechsten Antwort veranlasst die App zum Vollabgleich (PROTOKOLL.md §5).
+        """
+        self.speicher.alles_loeschen()
+        await self.speicher.async_speichern()
+        await self.async_neu_auswerten()
+
     async def async_neu_auswerten(self) -> None:
         self._auswerten()
         await async_statistik_schreiben(self.hass, self.speicher.alle_fahrten())
@@ -92,6 +101,25 @@ class Fahrtenbuch:
         try:
             self.auswertung = auswerten(self.speicher.alle_fahrten(), dt_util.now(), self.orte_an)
             self.auswertung.geraete = len(self.speicher.daten.get("devices", {}))
+            liste = self.speicher.geraete()
+            zone = dt_util.get_default_time_zone()
+            self.auswertung.geraete_liste = [
+                {
+                    "geraet": f"Gerät {nummer}",
+                    "app": g["app"],
+                    "zuletzt": dt_util.utc_from_timestamp(g["last_seen"] / 1000)
+                    .astimezone(zone)
+                    .isoformat(timespec="minutes")
+                    if g["last_seen"]
+                    else "",
+                    "fahrten": g["fahrten"],
+                }
+                for nummer, g in enumerate(liste, 1)
+            ]
+            zuletzt = max((g["last_seen"] for g in liste), default=0)
+            self.auswertung.letzter_empfang_ms = zuletzt or None
+            self.auswertung.fahrten_gespeichert = self.speicher.anzahl_fahrten()
+            self.auswertung.spuren_gespeichert = self.speicher.anzahl_spuren()
             self.auswertung_ok = True
         except Exception:  # noqa: BLE001 - lieber keine Werte als ein Absturz
             _LOGGER.exception("Auswertung fehlgeschlagen")

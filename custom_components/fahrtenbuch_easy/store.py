@@ -7,6 +7,7 @@ wenn der Schalter "Spuren speichern" an ist.
 
 from __future__ import annotations
 
+import secrets
 from datetime import datetime
 from typing import Any
 
@@ -19,8 +20,13 @@ from .pruefung import Sendung
 SPEICHER_VERSION = 1
 
 
+def neue_epoch() -> str:
+    """Zufalls-ID des Datenbestands; neu bei jedem Loeschen (PROTOKOLL.md §5)."""
+    return secrets.token_hex(8)
+
+
 def _leer() -> dict[str, Any]:
-    return {"devices": {}}
+    return {"devices": {}, "epoch": neue_epoch()}
 
 
 class FahrtenSpeicher:
@@ -38,6 +44,8 @@ class FahrtenSpeicher:
         daten = await self._store.async_load()
         if isinstance(daten, dict) and isinstance(daten.get("devices"), dict):
             self.daten = daten
+        if not isinstance(self.daten.get("epoch"), str) or not self.daten["epoch"]:
+            self.daten["epoch"] = neue_epoch()
         spuren = await self._spur_store.async_load()
         if isinstance(spuren, dict):
             self.spuren = {k: v for k, v in spuren.items() if isinstance(v, dict)}
@@ -119,6 +127,27 @@ class FahrtenSpeicher:
                 self.spuren.get(device, {}).pop(kennung, None)
                 geaendert = True
         return geaendert
+
+    @property
+    def epoch(self) -> str:
+        return self.daten["epoch"]
+
+    def alles_loeschen(self) -> None:
+        """Alle Fahrten und Spuren aller Geraete loeschen, neue epoch. Kopplung und Geraeteliste bleiben."""
+        for geraet in self.daten["devices"].values():
+            geraet["trips"] = {}
+        self.spuren = {}
+        self.daten["epoch"] = neue_epoch()
+
+    def anzahl_fahrten(self) -> int:
+        return sum(len(g.get("trips", {})) for g in self.daten["devices"].values())
+
+    def geraete(self) -> list[dict[str, Any]]:
+        """Geraete ohne ihre Zufalls-ID: App-Version, zuletzt empfangen (ms), Zahl der Fahrten."""
+        return [
+            {"app": g.get("app", ""), "last_seen": g.get("last_seen", 0), "fahrten": len(g.get("trips", {}))}
+            for g in sorted(self.daten["devices"].values(), key=lambda g: -g.get("last_seen", 0))
+        ]
 
     def spuren_loeschen(self) -> bool:
         """Schalter "Spuren speichern" aus: alle gespeicherten Spuren entfernen."""

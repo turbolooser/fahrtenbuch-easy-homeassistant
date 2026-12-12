@@ -35,6 +35,11 @@ class Auswertung:
     orte: list[dict[str, Any]] = field(default_factory=list)
     fahrten_gesamt: int = 0
     geraete: int = 0
+    # Speicherstand (aus dem Speicher, nicht aus den Fahrten)
+    geraete_liste: list[dict[str, Any]] = field(default_factory=list)
+    letzter_empfang_ms: int | None = None
+    fahrten_gespeichert: int = 0
+    spuren_gespeichert: int = 0
     # Grundlage Pendlerpauschale (nur Zahlen, keine Steuerberatung)
     tage_arbeitsweg: int = 0
     fahrten_arbeitsweg: int = 0

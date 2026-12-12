@@ -20,7 +20,7 @@ def test_dashboard_dateien_gleich():
     assert DATEI.read_text(encoding="utf-8") == (WURZEL / "dashboard.yaml").read_text(encoding="utf-8")
     daten = yaml.safe_load(DATEI.read_text(encoding="utf-8"))
     assert daten["title"] == "Fahrtenbuch Easy"
-    assert [v["title"] for v in daten["views"]] == ["Übersicht", "Fahrten", "Fahrzeuge", "Steuer"]
+    assert [v["title"] for v in daten["views"]] == ["Übersicht", "Fahrten", "Fahrzeuge", "Steuer", "Einstellungen"]
 
 
 def test_dashboard_entitaeten_existieren_als_ids():
@@ -28,14 +28,20 @@ def test_dashboard_entitaeten_existieren_als_ids():
     from custom_components.fahrtenbuch_easy.sensor import SENSOREN
 
     erlaubt = {f"sensor.fahrtenbuch_easy_{b.key}" for b in SENSOREN}
-    erlaubt |= {"image.fahrtenbuch_easy_kopplungscode"}
+    erlaubt |= {
+        "image.fahrtenbuch_easy_kopplungscode",
+        "switch.fahrtenbuch_easy_spuren",
+        "switch.fahrtenbuch_easy_orte",
+        "select.fahrtenbuch_easy_aufbewahrung",
+        "button.fahrtenbuch_easy_alle_daten_loeschen",
+    }
     from custom_components.fahrtenbuch_easy.const import STATISTIKEN
 
     erlaubt |= {f"fahrtenbuch_easy:{n}" for n in STATISTIKEN}
     text = DATEI.read_text(encoding="utf-8")
     import re
 
-    genannt = set(re.findall(r"(?:sensor|image)\.fahrtenbuch_easy_[a-z_]+|fahrtenbuch_easy:[a-z_]+", text))
+    genannt = set(re.findall(r"(?:sensor|image|switch|select|button)\.fahrtenbuch_easy_[a-z_]+|fahrtenbuch_easy:[a-z_]+", text))
     assert genannt
     assert genannt <= erlaubt, genannt - erlaubt
 
@@ -49,7 +55,7 @@ async def test_dashboard_in_seitenleiste(hass):
     assert URL_PFAD in dashboards
     konfig = await dashboards[URL_PFAD].async_load(False)
     assert konfig["title"] == "Fahrtenbuch Easy"
-    assert len(konfig["views"]) == 4
+    assert len(konfig["views"]) == 5
 
     assert await hass.config_entries.async_unload(eintrag.entry_id)
     await hass.async_block_till_done()

@@ -136,6 +136,19 @@ SENSOREN: tuple[FahrtenbuchSensorBeschreibung, ...] = (
     FahrtenbuchSensorBeschreibung(
         key="geraete", translation_key="geraete", icon="mdi:cellphone-link",
         native_unit_of_measurement="Geräte", wert=lambda a: a.geraete,
+        attribute=lambda fb: {"geraete": fb.auswertung.geraete_liste},
+    ),
+    FahrtenbuchSensorBeschreibung(
+        key="letzter_empfang", translation_key="letzter_empfang", icon="mdi:cloud-download",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        wert=lambda a: datetime.fromtimestamp(a.letzter_empfang_ms / 1000, tz=timezone.utc)
+        if a.letzter_empfang_ms
+        else None,
+    ),
+    FahrtenbuchSensorBeschreibung(
+        key="fahrten_gespeichert", translation_key="fahrten_gespeichert", icon="mdi:database",
+        native_unit_of_measurement="Fahrten", wert=lambda a: a.fahrten_gespeichert,
+        attribute=lambda fb: {"spuren": fb.auswertung.spuren_gespeichert},
     ),
     FahrtenbuchSensorBeschreibung(
         key="letzte_fahrt", translation_key="letzte_fahrt", icon="mdi:map-marker-path",
@@ -167,7 +180,7 @@ class FahrtenbuchSensor(SensorEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _unrecorded_attributes = frozenset({"letzte_fahrten", "fahrzeuge", "orte"})
+    _unrecorded_attributes = frozenset({"letzte_fahrten", "fahrzeuge", "orte", "geraete"})
     entity_description: FahrtenbuchSensorBeschreibung
 
     def __init__(self, fahrtenbuch: Fahrtenbuch, beschreibung: FahrtenbuchSensorBeschreibung) -> None:

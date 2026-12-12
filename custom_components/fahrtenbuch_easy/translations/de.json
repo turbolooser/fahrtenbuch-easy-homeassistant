@@ -79,11 +79,41 @@
       },
       "km_jahr_offen": {
         "name": "km Jahr offen"
+      },
+      "letzter_empfang": {
+        "name": "Letzter Empfang"
+      },
+      "fahrten_gespeichert": {
+        "name": "Gespeicherte Fahrten"
       }
     },
     "image": {
       "kopplungscode": {
         "name": "Kopplungscode"
+      }
+    },
+    "switch": {
+      "spuren": {
+        "name": "Spuren speichern"
+      },
+      "orte": {
+        "name": "Orte-Rangliste"
+      }
+    },
+    "select": {
+      "aufbewahrung": {
+        "name": "Aufbewahrung",
+        "state": {
+          "0": "Unbegrenzt",
+          "1": "1 Jahr",
+          "3": "3 Jahre",
+          "10": "10 Jahre"
+        }
+      }
+    },
+    "button": {
+      "alle_daten_loeschen": {
+        "name": "Alle Fahrtdaten löschen"
       }
     }
   }

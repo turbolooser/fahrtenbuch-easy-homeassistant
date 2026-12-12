@@ -282,3 +282,97 @@ views:
               - entity: fahrtenbuch_easy:km_dienstlich
                 name: dienstlich
                 color: "#4caf50"
+
+  - title: Einstellungen
+    path: einstellungen
+    icon: mdi:cog
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Kopplung
+            icon: mdi:cellphone-link
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_geraete
+            name: Gekoppelte Geräte
+            color: cyan
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_letzter_empfang
+            name: Letzter Empfang
+            color: indigo
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |-
+              {%- set geraete = state_attr('sensor.fahrtenbuch_easy_geraete', 'geraete') or [] -%}
+              {%- if geraete | count == 0 -%}
+              Noch kein Gerät gekoppelt. Den Kopplungscode unten in der App unter Einstellungen > Home Assistant scannen.
+              {%- else -%}
+              {%- for g in geraete %}
+              📱 **{{ g.geraet }}**{% if g.app %} · {{ g.app }}{% endif %}<br>{% if g.zuletzt %}zuletzt empfangen {{ as_timestamp(g.zuletzt) | timestamp_custom('%d.%m.%Y %H:%M') }}{% else %}noch nichts empfangen{% endif %} · {{ g.fahrten }} {{ 'Fahrt' if g.fahrten == 1 else 'Fahrten' }}
+              {% endfor -%}
+              {%- endif -%}
+          - type: picture-entity
+            entity: image.fahrtenbuch_easy_kopplungscode
+            name: Kopplungscode (weiteres Gerät koppeln)
+            show_state: false
+            show_name: true
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: heading
+            heading: Speicher und Auswertung
+            icon: mdi:database-cog
+          - type: tile
+            entity: sensor.fahrtenbuch_easy_fahrten_gespeichert
+            name: Gespeicherte Fahrten
+            color: green
+          - type: entities
+            grid_options:
+              columns: full
+            entities:
+              - type: attribute
+                entity: sensor.fahrtenbuch_easy_fahrten_gespeichert
+                attribute: spuren
+                name: Gespeicherte Spuren
+                icon: mdi:map-marker-path
+              - entity: switch.fahrtenbuch_easy_spuren
+                name: Spuren speichern
+              - entity: switch.fahrtenbuch_easy_orte
+                name: Orte-Rangliste
+              - entity: select.fahrtenbuch_easy_aufbewahrung
+                name: Aufbewahrung
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |-
+              Spuren speichern aus: gespeicherte Spuren werden gelöscht. Aufbewahrung: ältere Fahrten werden automatisch gelöscht. Einen Export gibt es bewusst nicht; die Daten bleiben in Home Assistant.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Daten löschen
+            icon: mdi:delete-alert
+          - type: markdown
+            grid_options:
+              columns: full
+            content: |-
+              <ha-alert alert-type="warning" title="Alle Fahrtdaten löschen">Löscht alle Fahrten, Spuren und die Kilometer-Statistik dieser Integration. Die Kopplung bleibt bestehen; die App sendet danach von selbst alle Fahrten neu. Rückgängig machen geht nicht.</ha-alert>
+          - type: button
+            entity: button.fahrtenbuch_easy_alle_daten_loeschen
+            name: Alle Fahrtdaten löschen
+            icon: mdi:delete-forever
+            show_state: false
+            grid_options:
+              columns: full
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.fahrtenbuch_easy_alle_daten_loeschen
+              confirmation:
+                text: Wirklich alle Fahrten, Spuren und die Statistik in Home Assistant löschen? Die App sendet danach alles neu. Rückgängig machen geht nicht.
+            hold_action:
+              action: none

@@ -20,7 +20,7 @@ from .statistik import async_statistik_loeschen
 from .store import FahrtenSpeicher
 from .empfang import async_empfangen
 
-PLATFORMS = [Platform.SENSOR, Platform.IMAGE]
+PLATFORMS = [Platform.SENSOR, Platform.IMAGE, Platform.SWITCH, Platform.SELECT, Platform.BUTTON]
 
 type FahrtenbuchEntry = ConfigEntry[Fahrtenbuch]
 

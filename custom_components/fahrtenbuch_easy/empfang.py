@@ -53,6 +53,7 @@ async def async_empfangen(
                 "rejected": sendung.rejected,
                 "tracks": fahrtenbuch.spuren_an,
                 "name": hass.config.location_name,
+                "epoch": fahrtenbuch.speicher.epoch,
             },
         )
     except Exception:  # noqa: BLE001 - nie eine Ausnahme nach aussen

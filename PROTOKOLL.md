@@ -56,6 +56,23 @@ Fahrt:
 
 ## 4. Antwort
 
-    200 {"ok":true,"stored":<n>,"rejected":[{"id":"…","reason":"…"}],"tracks":<bool>,"name":"<Instanz>"}
+    200 {"ok":true,"stored":<n>,"rejected":[{"id":"…","reason":"…"}],"tracks":<bool>,"name":"<Instanz>",
+         "epoch":"<Zufalls-ID des Datenbestands>"}
 
-Die App wertet `tracks` und `name` aus (Anzeige „Gekoppelt mit <name>, zuletzt gesendet <Zeit>“).
+Die App wertet `tracks`, `name` und `epoch` aus (Anzeige „Gekoppelt mit <name>, zuletzt gesendet <Zeit>“).
+`epoch` gibt es ab Integration 0.3.0; fehlt das Feld (ältere Integration), ignoriert die App es.
+
+## 5. Neu senden nach Löschen
+
+In der Integration lassen sich alle Fahrtdaten löschen (Knopf „Alle Fahrtdaten löschen“, Kopplung bleibt).
+Die Integration führt dafür eine `epoch` (16 Hex-Zeichen, zufällig, neu bei jedem Löschen, übersteht
+Neustarts) und schickt sie in jeder Antwort mit.
+
+- Die App merkt sich die zuletzt erhaltene `epoch` je Kopplung. Weicht eine neue Antwort davon ab, macht die
+  App sofort einen Vollabgleich (alle Fahrten, Teile ≤ 500, letzter Teil mit `full:true` und `ids`, §2) und
+  merkt sich danach die neue `epoch`.
+- Beim ersten Koppeln gibt es noch keine gemerkte `epoch`: die App merkt sich die erste, der Vollabgleich nach
+  dem Koppeln (§2) läuft ohnehin.
+- Abwärtskompatibel: Alte Apps ohne `epoch` senden nach dem Löschen erst bei neuen oder geänderten Fahrten
+  wieder (oder nach erneutem Koppeln); eine alte Integration ohne `epoch` löst nie einen Vollabgleich aus.
+- Die Integration bietet keinen Export und keinen Abruf der Fahrten; der Datenweg ist nur App → Home Assistant.

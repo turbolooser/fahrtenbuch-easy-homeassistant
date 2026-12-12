@@ -18,6 +18,8 @@ async def test_happy_path(hass, hass_client_no_auth):
     client = await hass_client_no_auth()
     status, antwort = await senden(client, eintrag, body([fahrt("a"), fahrt("b"), fahrt("c")]))
     assert status == 200
+    epoch = antwort.pop("epoch")
+    assert isinstance(epoch, str) and len(epoch) == 16
     assert antwort == {"ok": True, "stored": 3, "rejected": [], "tracks": False, "name": "Testhaus"}
     assert set(_fahrten(eintrag)) == {"a", "b", "c"}
     await hass.async_block_till_done()

@@ -79,11 +79,41 @@
       },
       "km_jahr_offen": {
         "name": "km year open"
+      },
+      "letzter_empfang": {
+        "name": "Last received"
+      },
+      "fahrten_gespeichert": {
+        "name": "Stored trips"
       }
     },
     "image": {
       "kopplungscode": {
         "name": "Pairing code"
+      }
+    },
+    "switch": {
+      "spuren": {
+        "name": "Store tracks"
+      },
+      "orte": {
+        "name": "Place ranking"
+      }
+    },
+    "select": {
+      "aufbewahrung": {
+        "name": "Retention",
+        "state": {
+          "0": "Unlimited",
+          "1": "1 year",
+          "3": "3 years",
+          "10": "10 years"
+        }
+      }
+    },
+    "button": {
+      "alle_daten_loeschen": {
+        "name": "Delete all trip data"
       }
     }
   }
