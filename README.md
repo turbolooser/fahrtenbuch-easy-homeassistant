@@ -63,7 +63,7 @@ und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz a
 | Entität | Inhalt |
 |:--|:--|
 | `sensor.fahrtenbuch_easy_km_jahr` | km im laufenden Jahr; Attribute `fahrzeuge`, `orte`, `km_offen` |
-| `sensor.fahrtenbuch_easy_km_jahr_dienstlich` / `_arbeitsweg` / `_privat` | km im Jahr je Kategorie |
+| `sensor.fahrtenbuch_easy_km_jahr_dienstlich` / `_arbeitsweg` / `_privat` / `_offen` | km im Jahr je Kategorie (zusammen = km Jahr) |
 | `sensor.fahrtenbuch_easy_km_monat` | km im laufenden Monat |
 | `sensor.fahrtenbuch_easy_fahrten_jahr` | Zahl der Fahrten im Jahr |
 | `sensor.fahrtenbuch_easy_anteil_dienstlich` | Anteil dienstlicher km im Jahr (%) |
@@ -75,7 +75,7 @@ und sendet später. Ohne externe URL oder Cloud kommen Fahrten nur im Heimnetz a
 | `image.fahrtenbuch_easy_kopplungscode` | QR-Code zum Koppeln |
 
 Langzeitstatistik (für die Statistik-Karte): `fahrtenbuch_easy:km_gesamt`, `fahrtenbuch_easy:km_dienstlich`,
-`fahrtenbuch_easy:km_arbeitsweg`, `fahrtenbuch_easy:km_privat`. Stornierte Fahrten zählen nirgends mit.
+`fahrtenbuch_easy:km_arbeitsweg`, `fahrtenbuch_easy:km_privat`, `fahrtenbuch_easy:km_offen`. Stornierte Fahrten zählen nirgends mit.
 
 ## Dashboard
 
@@ -87,6 +87,27 @@ Beispiel, weil der Pfad schon belegt ist):
 1. Einstellungen → Dashboards → **Dashboard hinzufügen** → „Neues Dashboard von Grund auf“.
 2. Dashboard öffnen → Stift → drei Punkte → **Raw-Konfigurationseditor**.
 3. Den Inhalt von [`dashboard.yaml`](dashboard.yaml) einfügen (alles ersetzen) und speichern.
+
+## Änderungen
+
+### 0.2.0
+
+- Dashboard neu gestaltet: responsive Abschnitte statt fester Spalten, farbige Kacheln, Überschriften mit
+  Symbol; Fahrten, Fahrzeuge und Ziele als Liste statt Tabelle, gut lesbar auf Handy und Rechner.
+- Einheitliche Farben je Kategorie: dienstlich grün, Arbeitsweg blau, privat grau, offen orange.
+- „Kilometer je Monat“ zeigt alle vier Kategorien gestapelt; neue Statistik `fahrtenbuch_easy:km_offen` und
+  neuer Sensor „km Jahr offen“, die Aufteilung ergibt zusammen die km des Jahres.
+- Statistiken gibt es auch ohne Fahrten (kein „Keine Statistik gefunden“ mehr).
+- Entfernungskilometer zeigen 0 statt „Unbekannt“, wenn es noch keinen Arbeitsweg gibt.
+- Fahrten ohne Fahrzeug heißen „Standardfahrzeug“; deutsche Zahlen mit Komma.
+
+### 0.1.1
+
+- Spiegel ins öffentliche Repository, Hinweis Pro-Funktion, Knöpfe für die Installation.
+
+### 0.1.0
+
+- Erste Version: Kopplung per QR-Code, signierter Webhook, Sensoren, Langzeitstatistik, Dashboard.
 
 ## Datenschutz
 
@@ -158,6 +179,27 @@ Tax). To customise it, create a new dashboard from scratch, open the raw configu
 Your trips stay in your own Home Assistant instance. There is no vendor server in between; the app sends
 directly to your instance (through Home Assistant Cloud forwarding if you use it). Anyone who sees the QR
 code can submit trips; to re-pair, delete and re-add the integration.
+
+## Changelog
+
+### 0.2.0
+
+- Redesigned dashboard: responsive sections instead of fixed columns, coloured tiles, headings with icons;
+  trips, vehicles and destinations as lists instead of tables, readable on phone and desktop.
+- Consistent category colours: business green, commute blue, private grey, open orange.
+- “Kilometres per month” shows all four categories stacked; new statistic `fahrtenbuch_easy:km_offen` and new
+  sensor “km year open”, so the split adds up to the year's km.
+- Statistics exist even without trips (no more “No statistics found”).
+- Commuting distance shows 0 instead of “Unknown” while no commute is recorded.
+- Trips without a vehicle are listed as “Standardfahrzeug” (default vehicle); German number format.
+
+### 0.1.1
+
+- Mirror to the public repository, Pro notice, installation buttons.
+
+### 0.1.0
+
+- First version: QR pairing, signed webhook, sensors, long-term statistics, dashboard.
 
 ## License
 

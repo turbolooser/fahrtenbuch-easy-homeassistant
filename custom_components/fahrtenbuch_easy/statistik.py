@@ -23,6 +23,7 @@ NAMEN = {
     "km_dienstlich": "Fahrtenbuch km dienstlich",
     "km_arbeitsweg": "Fahrtenbuch km Arbeitsweg",
     "km_privat": "Fahrtenbuch km privat",
+    "km_offen": "Fahrtenbuch km offen",
 }
 
 
@@ -58,11 +59,19 @@ def metadaten(name: str) -> dict[str, Any]:
     return meta
 
 
-def zeilen(fahrten: list[dict[str, Any]], kategorie: str | None) -> list[dict[str, Any]]:
-    """StatisticData-Zeilen: Nullzeile eine Stunde vor der ersten Fahrt, dann kumulierte Summen."""
+def zeilen(
+    fahrten: list[dict[str, Any]], kategorie: str | None, jetzt: datetime | None = None
+) -> list[dict[str, Any]]:
+    """StatisticData-Zeilen: Nullzeile eine Stunde vor der ersten Fahrt, dann kumulierte Summen.
+
+    Ohne Fahrten eine Nullzeile zur letzten vollen Stunde, damit die Statistik existiert (Karte zeigt
+    sonst "Keine Statistik gefunden").
+    """
     summen = stundensummen(fahrten, kategorie)
     if not summen:
-        return []
+        jetzt = jetzt or datetime.now(timezone.utc)
+        stunde = int(jetzt.timestamp()) // 3600 * 3600 - 3600
+        return [{"start": datetime.fromtimestamp(stunde, tz=timezone.utc), "state": 0.0, "sum": 0.0}]
     stunden = sorted(summen)
     ergebnis: list[dict[str, Any]] = [
         {
@@ -100,9 +109,7 @@ async def async_statistik_schreiben(hass: HomeAssistant, fahrten: list[dict[str,
 
         get_instance(hass).async_clear_statistics(statistik_ids())
         for name, kategorie in STATISTIKEN.items():
-            daten = zeilen(fahrten, kategorie)
-            if daten:
-                async_add_external_statistics(hass, metadaten(name), daten)
+            async_add_external_statistics(hass, metadaten(name), zeilen(fahrten, kategorie))
     except Exception:  # noqa: BLE001 - Statistik darf den Empfang nie stoeren
         _LOGGER.exception("Langzeitstatistik konnte nicht geschrieben werden")
 

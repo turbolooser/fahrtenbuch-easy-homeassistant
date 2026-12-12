@@ -43,6 +43,7 @@ STATISTIKEN = {
     "km_dienstlich": "business",
     "km_arbeitsweg": "commute",
     "km_privat": "personal",
+    "km_offen": "open",
 }
 
 SIGNAL_AKTUALISIERT = f"{DOMAIN}_aktualisiert_{{}}"

@@ -76,6 +76,9 @@
       },
       "geraete": {
         "name": "Paired devices"
+      },
+      "km_jahr_offen": {
+        "name": "km year open"
       }
     },
     "image": {

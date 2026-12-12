@@ -12,7 +12,7 @@ from typing import Any
 
 ANZAHL_LETZTE = 50
 ANZAHL_ORTE = 10
-OHNE_FAHRZEUG = "–"
+OHNE_FAHRZEUG = "Standardfahrzeug"
 
 
 @dataclass
@@ -38,8 +38,8 @@ class Auswertung:
     # Grundlage Pendlerpauschale (nur Zahlen, keine Steuerberatung)
     tage_arbeitsweg: int = 0
     fahrten_arbeitsweg: int = 0
-    einfache_entfernung_km: float | None = None
-    entfernungskilometer_jahr: float | None = None
+    einfache_entfernung_km: float = 0.0
+    entfernungskilometer_jahr: float = 0.0
 
 
 def _lokal(ms: int, zone: tzinfo) -> datetime:

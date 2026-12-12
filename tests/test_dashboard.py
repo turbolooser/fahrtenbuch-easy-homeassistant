@@ -10,7 +10,7 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.fahrtenbuch_easy.dashboard import DATEI, URL_PFAD, _dashboards
 
-from .hilfe import einrichten
+from .hilfe import body, einrichten, fahrt, senden
 
 WURZEL = Path(__file__).parent.parent
 
@@ -29,9 +29,9 @@ def test_dashboard_entitaeten_existieren_als_ids():
 
     erlaubt = {f"sensor.fahrtenbuch_easy_{b.key}" for b in SENSOREN}
     erlaubt |= {"image.fahrtenbuch_easy_kopplungscode"}
-    erlaubt |= {
-        f"fahrtenbuch_easy:{n}" for n in ("km_gesamt", "km_dienstlich", "km_arbeitsweg", "km_privat")
-    }
+    from custom_components.fahrtenbuch_easy.const import STATISTIKEN
+
+    erlaubt |= {f"fahrtenbuch_easy:{n}" for n in STATISTIKEN}
     text = DATEI.read_text(encoding="utf-8")
     import re
 
@@ -61,3 +61,102 @@ async def test_ohne_lovelace_laeuft_integration(hass):
     eintrag = await einrichten(hass)
     assert eintrag.runtime_data is not None
     assert hass.states.get("sensor.fahrtenbuch_easy_km_jahr") is not None
+
+
+def _karten(knoten):
+    if isinstance(knoten, dict):
+        yield knoten
+        for wert in knoten.values():
+            yield from _karten(wert)
+    elif isinstance(knoten, list):
+        for wert in knoten:
+            yield from _karten(wert)
+
+
+def test_dashboard_optik():
+    """Sections-Ansichten, farbige Kacheln, alle vier Kategorien gestapelt, keine Tabellen."""
+    daten = yaml.safe_load(DATEI.read_text(encoding="utf-8"))
+    assert all(v.get("type") == "sections" for v in daten["views"])
+    karten = list(_karten(daten))
+    kacheln = [k for k in karten if k.get("type") == "tile"]
+    assert kacheln and all(k.get("color") for k in kacheln)
+    graph = [k for k in karten if k.get("type") == "statistics-graph"][0]
+    assert graph["chart_type"] == "bar-stack"
+    assert [e["entity"] for e in graph["entities"]] == [
+        "fahrtenbuch_easy:km_dienstlich",
+        "fahrtenbuch_easy:km_arbeitsweg",
+        "fahrtenbuch_easy:km_privat",
+        "fahrtenbuch_easy:km_offen",
+    ]
+    assert all("(" not in e["name"] for e in graph["entities"])
+    for karte in karten:
+        if karte.get("type") == "markdown":
+            assert "|:--" not in karte["content"], "keine Markdown-Tabellen"
+
+
+def _markdown_rendern(hass) -> list[str]:
+    from homeassistant.helpers.template import Template
+
+    daten = yaml.safe_load(DATEI.read_text(encoding="utf-8"))
+    return [
+        str(Template(k["content"], hass).async_render(parse_result=False))
+        for k in _karten(daten)
+        if k.get("type") == "markdown"
+    ]
+
+
+def _ohne_platzhalter(texte: list[str]) -> None:
+    for text in texte:
+        for wort in ("unknown", "None", "unavailable", "Unbekannt"):
+            assert wort not in text, (wort, text)
+
+
+async def test_markdown_ohne_daten_ohne_unknown(hass):
+    await einrichten(hass)
+    texte = _markdown_rendern(hass)
+    _ohne_platzhalter(texte)
+    assert any("Noch keine Fahrten" in t for t in texte)
+
+
+async def test_markdown_ohne_sensoren_ohne_unknown(hass):
+    """Auch ohne geladene Integration (Zustaende fehlen) kein None/unknown."""
+    _ohne_platzhalter(_markdown_rendern(hass))
+
+
+async def test_markdown_mit_fahrten(hass, hass_client_no_auth):
+    eintrag = await einrichten(hass)
+    client = await hass_client_no_auth()
+    status, _ = await senden(
+        client,
+        eintrag,
+        body(
+            [
+                fahrt("a", km=4.9, category="business", purpose="Kundentermin"),
+                fahrt("b", km=12, category="commute", vehicle="", purpose=""),
+                fahrt("c", km=3.25, category="open", to=""),
+            ]
+        ),
+    )
+    assert status == 200
+    await hass.async_block_till_done()
+    texte = _markdown_rendern(hass)
+    _ohne_platzhalter(texte)
+    alles = "\n".join(texte)
+    assert "4,9 km" in alles and "🟢 dienstlich" in alles and "🔵 Arbeitsweg" in alles
+    assert "🟠 offen" in alles
+    assert "Standardfahrzeug" in alles
+    assert "Kunde Nord" in alles
+
+
+def test_changelog_zur_version():
+    """Jede Version im Manifest hat einen Changelog-Abschnitt (de und en): daraus entsteht das Release."""
+    import json
+
+    version = json.loads(
+        (WURZEL / "custom_components/fahrtenbuch_easy/manifest.json").read_text(encoding="utf-8")
+    )["version"]
+    readme = (WURZEL / "README.md").read_text(encoding="utf-8")
+    deutsch = readme.split("## Änderungen", 1)[1]
+    englisch = readme.split("## Changelog", 1)[1]
+    assert f"### {version}" in deutsch.split("\n## ", 1)[0]
+    assert f"### {version}" in englisch.split("\n## ", 1)[0]

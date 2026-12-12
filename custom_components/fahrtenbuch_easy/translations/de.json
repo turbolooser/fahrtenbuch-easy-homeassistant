@@ -76,6 +76,9 @@
       },
       "geraete": {
         "name": "Gekoppelte Geräte"
+      },
+      "km_jahr_offen": {
+        "name": "km Jahr offen"
       }
     },
     "image": {

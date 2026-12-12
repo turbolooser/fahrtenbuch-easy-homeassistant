@@ -93,6 +93,10 @@ SENSOREN: tuple[FahrtenbuchSensorBeschreibung, ...] = (
         wert=lambda a: a.km_jahr_kategorie["personal"], **_km(),
     ),
     FahrtenbuchSensorBeschreibung(
+        key="km_jahr_offen", translation_key="km_jahr_offen", icon="mdi:help-circle-outline",
+        wert=lambda a: a.km_jahr_kategorie["open"], **_km(),
+    ),
+    FahrtenbuchSensorBeschreibung(
         key="km_monat", translation_key="km_monat", icon="mdi:calendar-month",
         wert=lambda a: a.km_monat, **_km(),
     ),
@@ -121,7 +125,11 @@ SENSOREN: tuple[FahrtenbuchSensorBeschreibung, ...] = (
             "tage_arbeitsweg": fb.auswertung.tage_arbeitsweg,
             "fahrten_arbeitsweg": fb.auswertung.fahrten_arbeitsweg,
             "einfache_entfernung_km": fb.auswertung.einfache_entfernung_km,
-            "hinweis": "Grundlage nur als Zahl, keine Steuerberatung",
+            "hinweis": (
+                "Grundlage nur als Zahl, keine Steuerberatung"
+                if fb.auswertung.fahrten_arbeitsweg
+                else "Keine Arbeitswege in diesem Jahr; Grundlage nur als Zahl, keine Steuerberatung"
+            ),
         },
         **_km(),
     ),

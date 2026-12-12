@@ -50,6 +50,12 @@ async def test_sensorwerte(hass, hass_client_no_auth, freezer):
     assert float(wert("km_jahr_dienstlich").state) == 40
     assert float(wert("km_jahr_arbeitsweg").state) == 12
     assert float(wert("km_jahr_privat").state) == 8
+    assert float(wert("km_jahr_offen").state) == 5
+    # Aufteilung summiert sich zu km Jahr (offen gehoert dazu)
+    teile = sum(
+        float(wert(f"km_jahr_{k}").state) for k in ("dienstlich", "arbeitsweg", "privat", "offen")
+    )
+    assert abs(teile - float(wert("km_jahr").state)) < 0.2
     assert float(wert("km_monat").state) == 52
     assert int(wert("fahrten_jahr").state) == 4
     assert int(wert("zweck_offen").state) == 1
@@ -73,7 +79,7 @@ async def test_sensorwerte(hass, hass_client_no_auth, freezer):
 
     jahr = wert("km_jahr").attributes
     assert jahr["fahrzeuge"][0] == {"fahrzeug": "Firmenwagen", "km": 52, "fahrten": 2}
-    assert {f["fahrzeug"] for f in jahr["fahrzeuge"]} == {"Firmenwagen", "Kleinwagen", "–"}
+    assert {f["fahrzeug"] for f in jahr["fahrzeuge"]} == {"Firmenwagen", "Kleinwagen", "Standardfahrzeug"}
     assert jahr["orte"][0] == {"ort": "Büro", "fahrten": 2, "km": 17}
 
 
@@ -82,7 +88,10 @@ async def test_ohne_fahrten_keine_erfundenen_werte(hass):
     assert hass.states.get("sensor.fahrtenbuch_easy_anteil_dienstlich").state == "unknown"
     assert hass.states.get("sensor.fahrtenbuch_easy_letzte_fahrt").state == "unknown"
     assert float(hass.states.get("sensor.fahrtenbuch_easy_km_jahr").state) == 0
-    assert hass.states.get("sensor.fahrtenbuch_easy_entfernungskilometer_jahr").state == "unknown"
+    entfernung = hass.states.get("sensor.fahrtenbuch_easy_entfernungskilometer_jahr")
+    assert float(entfernung.state) == 0
+    assert entfernung.attributes["einfache_entfernung_km"] == 0
+    assert "Keine Arbeitswege" in entfernung.attributes["hinweis"]
     assert hass.states.get("sensor.fahrtenbuch_easy_geraete").state == "0"
 
 
@@ -121,7 +130,9 @@ def test_statistik_zeilen_kumuliert():
     assert all(z["start"].minute == 0 and z["start"].tzinfo for z in gesamt)
     dienstlich = zeilen(fahrten, "business")
     assert [z["sum"] for z in dienstlich] == [0.0, 5.0, 7.0]
-    assert zeilen([], None) == []
+    # ohne Fahrten: eine Nullzeile, damit die Statistik existiert
+    leer = zeilen([], "business", datetime(2026, 3, 5, 10, 30, tzinfo=timezone.utc))
+    assert leer == [{"start": datetime(2026, 3, 5, 9, tzinfo=timezone.utc), "state": 0.0, "sum": 0.0}]
 
     meta = metadaten("km_dienstlich")
     assert meta["statistic_id"] == "fahrtenbuch_easy:km_dienstlich"
@@ -151,4 +162,6 @@ async def test_statistik_wird_geschrieben(hass, hass_client_no_auth):
         "fahrtenbuch_easy:km_gesamt",
         "fahrtenbuch_easy:km_dienstlich",
         "fahrtenbuch_easy:km_privat",
+        "fahrtenbuch_easy:km_arbeitsweg",
+        "fahrtenbuch_easy:km_offen",
     }
