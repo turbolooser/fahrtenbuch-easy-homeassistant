@@ -1,5 +1,7 @@
 # Fahrtenbuch Easy für Home Assistant
 
+[![Im Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration) [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
+
 Diese Integration holt die Fahrten der App **Fahrtenbuch Easy** (iOS und Android) in die **eigene**
 Home-Assistant-Instanz: Sensoren (km im Jahr und Monat, Anteil dienstlich, offene Zwecke, Arbeitstage,
 letzte Fahrt), Langzeitstatistik der Kilometer und ein fertiges Dashboard „Fahrtenbuch Easy“ in der Seitenleiste
@@ -8,7 +10,19 @@ mit den Reitern Übersicht, Fahrten, Fahrzeuge und Steuer.
 **Funktioniert nur mit der App Fahrtenbuch Easy.** Die Integration nimmt ausschließlich Daten an, die von
 der App mit dem gemeinsamen Schlüssel signiert sind. Infoseite der App: https://pillionapps.de/fahrtenbuch/
 
-## Installation (Marketplace, früher HACS)
+## Installation mit zwei Klicks
+
+**1. In Home Assistant öffnen und herunterladen** (öffnet das Repository direkt im Marketplace deiner Instanz; dort „Herunterladen“, danach Home Assistant neu starten):
+
+[![Im Marketplace deiner Home-Assistant-Instanz öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration)
+
+**2. Nach dem Neustart: Integration hinzufügen** (keine Eingaben nötig, danach erscheint „Fahrtenbuch Easy“ in der Seitenleiste mit dem Kopplungscode):
+
+[![Integration Fahrtenbuch Easy hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
+
+Die Knöpfe nutzen [My Home Assistant](https://my.home-assistant.io/): Beim ersten Mal fragt die Seite einmal nach der Adresse deiner Instanz. Ein Klick allein kann nicht installieren, weil Home Assistant nach dem Herunterladen einen Neustart braucht.
+
+## Installation von Hand (Marketplace, früher HACS)
 
 Voraussetzung: Home Assistant 2026.10 oder neuer.
 
@@ -96,7 +110,17 @@ long-term statistics of the kilometres and a ready-made dashboard.
 **Works only with the Fahrtenbuch Easy app.** The integration accepts only data signed by the app with the
 shared key. App page: https://pillionapps.de/fahrtenbuch/
 
-## Installation (Marketplace, formerly HACS)
+## Install in two clicks
+
+**1. Open in Home Assistant and download** (opens the repository in your instance's Marketplace; click “Download”, then restart Home Assistant):
+
+[![Open in your Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=turbolooser&repository=fahrtenbuch-easy-homeassistant&category=integration)
+
+**2. After the restart: add the integration** (no input needed; “Fahrtenbuch Easy” then appears in the sidebar with the pairing code):
+
+[![Add the Fahrtenbuch Easy integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fahrtenbuch_easy)
+
+## Manual installation (Marketplace, formerly HACS)
 
 1. From Home Assistant 2026.11: Settings → **Marketplace** → three dots top right → **Custom repositories**
    (older versions: the same in HACS).
