@@ -46,6 +46,11 @@ async def test_einrichten_ohne_eingaben(hass):
 async def test_optionen(hass):
     eintrag = await einrichten(hass)
     ergebnis = await hass.config_entries.options.async_init(eintrag.entry_id)
+    assert ergebnis["type"] is FlowResultType.MENU
+    assert ergebnis["menu_options"] == ["einstellungen", "daten_loeschen", "handy_entfernen"]
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"next_step_id": "einstellungen"}
+    )
     assert ergebnis["type"] is FlowResultType.FORM
     ergebnis = await hass.config_entries.options.async_configure(
         ergebnis["flow_id"], {OPT_SPUREN: True, OPT_ORTE: False, OPT_AUFBEWAHRUNG: "3"}

@@ -135,7 +135,7 @@ async def test_filter_auf_geloeschten_fahrer(hass, hass_client_no_auth):
         "Thomas", "Anna-Lena"
     }
 
-    # alle Daten geloescht: Fahrer bleiben (Kopplung bleibt), Werte 0, kein erfundener Anteil
+    # alle Daten geloescht: Fahrer weg (ab 0.6.0), Werte 0, kein erfundener Anteil
     await hass.services.async_call("select", "select_option", {"entity_id": FILTER, "option": "Thomas"}, blocking=True)
     await hass.services.async_call(
         "button", "press", {"entity_id": "button.fahrtenbuch_easy_alle_daten_loeschen"}, blocking=True
@@ -143,7 +143,8 @@ async def test_filter_auf_geloeschten_fahrer(hass, hass_client_no_auth):
     await hass.async_block_till_done()
     assert float(_sensor(hass, "km_jahr").state) == 0
     assert _sensor(hass, "anteil_dienstlich").state == "unknown"
-    assert all(f["km_jahr"] == 0 for f in _sensor(hass, "fahrer").attributes["fahrer"])
+    assert _sensor(hass, "fahrer").attributes["fahrer"] == []
+    assert hass.states.get(FILTER).state == "alle"
 
 
 async def test_zwei_handys_gleicher_name(hass, hass_client_no_auth):

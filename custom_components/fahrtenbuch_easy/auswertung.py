@@ -142,14 +142,14 @@ def _schluessel(text: Any) -> str:
     return "".join(z for z in text.casefold() if z.isalnum())
 
 
-def fahrzeuge_gemeinsam(fahrten: list[dict[str, Any]], jetzt: datetime) -> list[dict[str, Any]]:
-    """Fahrzeuge des laufenden Jahres ueber alle Handys zusammengefasst, mit km je Fahrer.
+def fahrzeug_gruppen(fahrten: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Fasst die Fahrzeuge der Fahrten zusammen, in Reihenfolge des ersten Auftretens.
 
     Dasselbe Fahrzeug: gleicher Name (ohne Gross/klein und Leerzeichen) oder gleiches Kennzeichen
     (`plate`, falls die App es sendet). Fahrten ohne Name und Kennzeichen: "Standardfahrzeug".
-    Stornierte Fahrten zaehlen nicht.
+    Je Gruppe: Anzeigename (haeufigster Name, sonst Kennzeichen), Kennzeichen, Vergleichsschluessel,
+    `standard` (Fahrten ohne Name und Kennzeichen) und die Indizes der Fahrten.
     """
-    zone = jetzt.tzinfo or timezone.utc
     eltern: dict[str, str] = {}
 
     def wurzel(k: str) -> str:
@@ -161,12 +161,8 @@ def fahrzeuge_gemeinsam(fahrten: list[dict[str, Any]], jetzt: datetime) -> list[
     def verbinden(a: str, b: str) -> None:
         eltern[wurzel(a)] = wurzel(b)
 
-    jahr = [
-        f for f in fahrten
-        if not f.get("cancelled") and _lokal(f["start"], zone).year == jetzt.year
-    ]
     schluessel_je_fahrt: list[str] = []
-    for f in jahr:
+    for f in fahrten:
         name, kennz = _schluessel(f.get("vehicle")), _schluessel(f.get("plate"))
         knoten = [k for k in (f"n:{name}" if name else "", f"p:{kennz}" if kennz else "") if k]
         if not knoten:
@@ -177,38 +173,71 @@ def fahrzeuge_gemeinsam(fahrten: list[dict[str, Any]], jetzt: datetime) -> list[
         schluessel_je_fahrt.append(knoten[0])
 
     gruppen: dict[str, dict[str, Any]] = {}
-    for f, k in zip(jahr, schluessel_je_fahrt):
+    for i, (f, k) in enumerate(zip(fahrten, schluessel_je_fahrt)):
         g = gruppen.setdefault(
-            wurzel(k), {"namen": Counter(), "kennzeichen": Counter(), "km": 0.0, "fahrten": 0, "fahrer": defaultdict(float)}
+            wurzel(k),
+            {"namen": Counter(), "kennzeichen": Counter(), "schluessel": set(), "standard": False, "indizes": []},
         )
         if f.get("vehicle"):
             g["namen"][f["vehicle"]] += 1
+            g["schluessel"].add(_schluessel(f["vehicle"]))
         if f.get("plate"):
             g["kennzeichen"][f["plate"]] += 1
-        g["km"] += f["km"]
-        g["fahrten"] += 1
-        g["fahrer"][f.get("fahrer", "")] += f["km"]
+            g["schluessel"].add(_schluessel(f["plate"]))
+        if k == "n:":
+            g["standard"] = True
+        g["indizes"].append(i)
 
     ergebnis = []
-    for g in sorted(gruppen.values(), key=lambda g: -g["km"]):
+    for g in gruppen.values():
         if g["namen"]:
             name = g["namen"].most_common(1)[0][0]
         elif g["kennzeichen"]:
             name = g["kennzeichen"].most_common(1)[0][0]
         else:
             name = OHNE_FAHRZEUG
+        g["schluessel"].discard("")
         ergebnis.append(
             {
-                "fahrzeug": name,
+                "name": name,
                 "kennzeichen": g["kennzeichen"].most_common(1)[0][0] if g["kennzeichen"] else "",
-                "km": round(g["km"], 1),
-                "fahrten": g["fahrten"],
+                "schluessel": g["schluessel"],
+                "standard": g["standard"],
+                "indizes": g["indizes"],
+            }
+        )
+    return ergebnis
+
+
+def fahrzeuge_gemeinsam(fahrten: list[dict[str, Any]], jetzt: datetime) -> list[dict[str, Any]]:
+    """Fahrzeuge des laufenden Jahres ueber alle Handys zusammengefasst (`fahrzeug_gruppen`), mit km je
+    Fahrer. Stornierte Fahrten zaehlen nicht."""
+    zone = jetzt.tzinfo or timezone.utc
+    jahr = [
+        f for f in fahrten
+        if not f.get("cancelled") and _lokal(f["start"], zone).year == jetzt.year
+    ]
+    ergebnis = []
+    for g in fahrzeug_gruppen(jahr):
+        km = 0.0
+        fahrer: dict[str, float] = defaultdict(float)
+        for i in g["indizes"]:
+            km += jahr[i]["km"]
+            fahrer[jahr[i].get("fahrer", "")] += jahr[i]["km"]
+        ergebnis.append(
+            {
+                "fahrzeug": g["name"],
+                "kennzeichen": g["kennzeichen"],
+                "km": round(km, 1),
+                "fahrten": len(g["indizes"]),
                 "fahrer": [
-                    {"fahrer": fahrer, "km": round(km, 1)}
-                    for fahrer, km in sorted(g["fahrer"].items(), key=lambda x: (-x[1], x[0]))
+                    {"fahrer": name, "km": round(wert, 1)}
+                    for name, wert in sorted(fahrer.items(), key=lambda x: (-x[1], x[0]))
                 ],
             }
         )
+    # wie bisher: nach km absteigend (sorted ist stabil, gleiche km in Reihenfolge des Auftretens)
+    ergebnis.sort(key=lambda e: -e["km"])
     return ergebnis
 
 

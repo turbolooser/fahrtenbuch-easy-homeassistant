@@ -43,6 +43,9 @@ async def test_schalter_aendern_optionen_und_umgekehrt(hass):
 
     # Options-Dialog -> Entitaeten
     ergebnis = await hass.config_entries.options.async_init(eintrag.entry_id)
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"next_step_id": "einstellungen"}
+    )
     await hass.config_entries.options.async_configure(
         ergebnis["flow_id"], {OPT_SPUREN: False, OPT_ORTE: False, OPT_AUFBEWAHRUNG: "10"}
     )
@@ -88,10 +91,10 @@ async def test_alles_loeschen(hass, hass_client_no_auth):
     assert fb.speicher.anzahl_spuren() == 0
     assert hass.states.get("sensor.fahrtenbuch_easy_fahrten_gespeichert").state == "0"
     assert float(hass.states.get("sensor.fahrtenbuch_easy_km_jahr").state) == 0
-    # Kopplung bleibt: gleiche Zugangsdaten, Geraet weiter bekannt
+    # Kopplung bleibt (gleiche Zugangsdaten); Geraete und Fahrer sind weg (ab 0.6.0), bis ein Handy sendet
     assert eintrag.data[CONF_KEY] == daten_vorher[CONF_KEY]
     assert eintrag.data[CONF_WEBHOOK_ID] == daten_vorher[CONF_WEBHOOK_ID]
-    assert hass.states.get("sensor.fahrtenbuch_easy_geraete").state == "1"
+    assert hass.states.get("sensor.fahrtenbuch_easy_geraete").state == "0"
 
     # neue epoch in der naechsten Antwort, danach nimmt der Webhook wieder an
     status, antwort = await senden(client, eintrag, body([fahrt("c")], full=True, ids=["c"]))
@@ -124,7 +127,7 @@ async def test_geraeteliste_ohne_geraete_id(hass, hass_client_no_auth):
 
 
 async def test_kein_export(hass, hass_client_no_auth):
-    """Kein Export: kein eigener HTTP-Weg, kein Dienst, der Webhook liefert keine Daten aus."""
+    """Kein Export: kein eigener HTTP-Weg, keine Aktion liefert Fahrten, der Webhook liefert keine Daten aus."""
     eintrag = await einrichten(hass)
     client = await hass_client_no_auth()
     await senden(client, eintrag, body([fahrt("a")]))
@@ -132,7 +135,25 @@ async def test_kein_export(hass, hass_client_no_auth):
         getattr(r.resource, "canonical", "") for r in hass.http.app.router.routes() if r.resource
     ]
     assert not [w for w in wege if "fahrtenbuch" in w.lower()]
-    assert not hass.services.async_services().get(DOMAIN)
+    # ab 0.6.0 nur Loesch-Aktionen; ihre Antwort sind Zahlen, nie Fahrtdaten
+    assert set(hass.services.async_services().get(DOMAIN, {})) == {"daten_loeschen", "handy_entfernen"}
+    antwort = await hass.services.async_call(
+        DOMAIN, "daten_loeschen", {"fahrer": "Niemand"}, blocking=True, return_response=True
+    )
+    assert antwort == {"fahrten": 0, "spuren": 0}
     antwort = await client.get(f"/api/webhook/{eintrag.data[CONF_WEBHOOK_ID]}")
     assert antwort.status in (200, 405)
     assert "Kundentermin" not in await antwort.text()
+
+
+async def test_geraet_sendet_nach_loeschen_wieder(hass, hass_client_no_auth):
+    eintrag = await einrichten(hass)
+    client = await hass_client_no_auth()
+    await senden(client, eintrag, body([fahrt("a")]))
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.fahrtenbuch_easy_alle_daten_loeschen"}, blocking=True
+    )
+    status, _ = await senden(client, eintrag, body([fahrt("a")], full=True, ids=["a"]))
+    assert status == 200
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.fahrtenbuch_easy_geraete").state == "1"

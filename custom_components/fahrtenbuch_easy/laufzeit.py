@@ -22,6 +22,7 @@ from .const import (
     STANDARD_SPUREN,
 )
 from .kopplung import schluessel
+from .loeschen import Auswahl, fahrzeug_namen, treffer
 from .pruefung import Sendung
 from .statistik import async_statistik_schreiben
 from .store import FahrtenSpeicher
@@ -120,13 +121,62 @@ class Fahrtenbuch:
             self._auswerten()  # Jahres-/Monatswechsel
 
     async def async_alles_loeschen(self) -> None:
-        """Knopf "Alle Fahrtdaten loeschen": Fahrten, Spuren und Langzeitstatistik weg, Kopplung bleibt.
+        """Knopf "Alle Fahrtdaten loeschen": Fahrten, Spuren, Geraete (mit ihren Fahrern) und
+        Langzeitstatistik weg, Kopplung bleibt.
 
         Die neue epoch in der naechsten Antwort veranlasst die App zum Vollabgleich (PROTOKOLL.md §5).
         """
         self.speicher.alles_loeschen()
         await self.speicher.async_speichern()
         await self.async_neu_auswerten()
+
+    async def async_abmelden(self, device: str, fahrten_loeschen: bool, jetzt_ms: int) -> int:
+        """Abmelde-Nachricht der App (PROTOKOLL.md §6): Geraet weg, mit `delete_trips` auch seine Fahrten."""
+        anzahl = self.speicher.abmelden(device, fahrten_loeschen, jetzt_ms)
+        await self.speicher.async_speichern()
+        await self.async_neu_auswerten()
+        return anzahl
+
+    async def async_handy_entfernen(self, nummer: int, fahrten_loeschen: bool) -> int | None:
+        """Aktion/Menue "Handy entfernen" fuer Handys, die nicht mehr senden. None = unbekannte Nummer."""
+        device = self.speicher.geraet_nach_nummer(nummer)
+        if device is None:
+            return None
+        return await self.async_abmelden(device, fahrten_loeschen, int(dt_util.utcnow().timestamp() * 1000))
+
+    def auswahl_treffer(self, auswahl: Auswahl) -> list[dict[str, Any]]:
+        return treffer(self.speicher.alle_fahrten(), auswahl, dt_util.get_default_time_zone())
+
+    def vorschau(self, auswahl: Auswahl) -> tuple[int, int]:
+        """(Fahrten, davon mit Spur), die `async_daten_loeschen` mit dieser Auswahl loeschen wuerde."""
+        gefunden = self.auswahl_treffer(auswahl)
+        spuren = sum(1 for f in gefunden if self.speicher.spur(f["device"], f["id"]) is not None)
+        return len(gefunden), spuren
+
+    async def async_daten_loeschen(self, auswahl: Auswahl) -> tuple[int, int]:
+        """Aktion/Menue "Daten loeschen": Treffer samt Spur weg, Statistik und Sensoren neu, epoch bleibt.
+
+        Die geloeschten IDs landen in der Loesch-Liste des Handys (PROTOKOLL.md §7). Ohne Treffer: nichts.
+        """
+        gefunden = self.auswahl_treffer(auswahl)
+        if not gefunden:
+            return 0, 0
+        ergebnis = self.speicher.gezielt_loeschen([(f["device"], f["id"]) for f in gefunden])
+        await self.speicher.async_speichern()
+        await self.async_neu_auswerten()
+        return ergebnis
+
+    def auswahl_listen(self) -> dict[str, list]:
+        """Auswahllisten fuer das Menue "Daten loeschen": Fahrer, Handys (Nummer, Anzeige), Fahrzeuge."""
+        return {
+            "fahrer": list(self.fahrer),
+            "handys": [
+                (g["nummer"], f"Handy {g['nummer']} · {g['fahrer']}"
+                 + (f" · {g['app']}" if g["app"] else "") + (" · abgemeldet" if g["abgemeldet"] else ""))
+                for g in sorted(self.speicher.geraete(), key=lambda g: g["nummer"] or 0)
+            ],
+            "fahrzeuge": fahrzeug_namen(self.speicher.alle_fahrten()),
+        }
 
     async def async_neu_auswerten(self) -> None:
         self._auswerten()
@@ -148,12 +198,13 @@ class Fahrtenbuch:
             self.auswertung.fahrer_filter = wahl
             self.auswertung.fahrer_liste = fahrer_uebersicht(alle, self.fahrer, jetzt)
             self.auswertung.fahrzeuge_alle = fahrzeuge_gemeinsam(alle, jetzt)
-            self.auswertung.geraete = len(self.speicher.daten.get("devices", {}))
             liste = self.speicher.geraete()
+            # gezaehlt werden nur aktive Handys; abgemeldete stehen mit ihren Fahrten in der Liste
+            self.auswertung.geraete = sum(1 for g in liste if not g["abgemeldet"])
             zone = dt_util.get_default_time_zone()
             self.auswertung.geraete_liste = [
                 {
-                    "geraet": f"Gerät {nummer}",
+                    "geraet": f"Gerät {g['nummer']}",
                     "fahrer": g["fahrer"],
                     "app": g["app"],
                     "zuletzt": dt_util.utc_from_timestamp(g["last_seen"] / 1000)
@@ -162,8 +213,9 @@ class Fahrtenbuch:
                     if g["last_seen"]
                     else "",
                     "fahrten": g["fahrten"],
+                    "abgemeldet": g["abgemeldet"],
                 }
-                for nummer, g in enumerate(liste, 1)
+                for g in liste
             ]
             zuletzt = max((g["last_seen"] for g in liste), default=0)
             self.auswertung.letzter_empfang_ms = zuletzt or None

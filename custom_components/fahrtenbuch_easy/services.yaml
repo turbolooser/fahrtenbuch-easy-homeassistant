@@ -1,0 +1,51 @@
+daten_loeschen:
+  fields:
+    fahrer:
+      example: "Anna"
+      selector:
+        text:
+          multiple: true
+    handy:
+      example: 2
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    fahrzeug:
+      example: "B-XY 123"
+      selector:
+        text:
+          multiple: true
+    von:
+      example: "2026-01-01"
+      selector:
+        date:
+    bis:
+      example: "2026-03-31"
+      selector:
+        date:
+    kategorie:
+      selector:
+        select:
+          multiple: true
+          translation_key: kategorie
+          options:
+            - business
+            - commute
+            - personal
+            - open
+handy_entfernen:
+  fields:
+    handy:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    fahrten_loeschen:
+      default: false
+      selector:
+        boolean:

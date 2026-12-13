@@ -17,7 +17,14 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict
         "wege": len(fb.wege),
         "cloudhook": bool(entry.data.get("cloudhook_url")),
         "geraete": [
-            {"app": g.get("app", ""), "fahrten": len(g.get("trips", {})), "zuletzt": g.get("last_seen")}
+            {
+                "nummer": g.get("nummer"),
+                "app": g.get("app", ""),
+                "fahrten": len(g.get("trips", {})),
+                "zuletzt": g.get("last_seen"),
+                "abgemeldet": g.get("abgemeldet") is not None,
+                "loeschliste": len(g.get("geloescht") or []),
+            }
             for g in geraete.values()
         ],
         "spuren": fb.speicher.anzahl_spuren(),

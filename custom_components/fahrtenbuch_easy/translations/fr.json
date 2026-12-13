@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer Fahrtenbuch Easy",
+        "description": "Aucune saisie nécessaire. L’intégration crée une clé, ajoute le tableau de bord « Fahrtenbuch Easy » à la barre latérale et y affiche le code d’appairage (entité image « Code d’appairage »). Scanne ce code QR dans l’app Fahrtenbuch Easy sous Réglages → Home Assistant."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Fahrtenbuch Easy est déjà configuré.",
+      "already_configured": "Fahrtenbuch Easy est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrtenbuch Easy",
+        "description": "Toutes les données restent dans ta propre instance Home Assistant.",
+        "menu_options": {
+          "einstellungen": "Réglages",
+          "daten_loeschen": "Supprimer des données",
+          "handy_entfernen": "Retirer un téléphone"
+        }
+      },
+      "einstellungen": {
+        "title": "Fahrtenbuch Easy : réglages",
+        "description": "Toutes les données restent dans ta propre instance Home Assistant.",
+        "data": {
+          "spuren": "Enregistrer l’historique des positions (points GPS de chaque trajet)",
+          "orte": "Afficher le classement des lieux",
+          "aufbewahrung": "Conservation"
+        },
+        "data_description": {
+          "spuren": "Désactivé par défaut. Le désactiver supprime l’historique des positions enregistré.",
+          "orte": "Destinations les plus fréquentes de l’année comme attribut du capteur « km année ».",
+          "aufbewahrung": "Les trajets plus anciens sont supprimés automatiquement."
+        }
+      },
+      "daten_loeschen": {
+        "title": "Supprimer des données : sélection",
+        "description": "Choisis les trajets à supprimer. Les champs se combinent (tous doivent correspondre) ; un champ vide ne limite pas. Au moins un champ est obligatoire. L’étape suivante indique combien de trajets sont concernés.",
+        "data": {
+          "fahrer": "Conducteur",
+          "handy": "Téléphone",
+          "fahrzeug": "Véhicule",
+          "von": "Du (date)",
+          "bis": "Au (date)",
+          "kategorie": "Catégorie"
+        },
+        "data_description": {
+          "fahrzeug": "Regroupé comme dans le tableau de bord : même nom ou même immatriculation = même véhicule.",
+          "von": "Trajets commençant ce jour-là ou après.",
+          "bis": "Trajets commençant ce jour-là ou avant."
+        }
+      },
+      "daten_loeschen_vorschau": {
+        "title": "Supprimer des données : aperçu",
+        "description": "**{fahrten} trajets** (dont {spuren} avec historique des positions) seront supprimés.\n\nSélection : {auswahl}\n\nLes statistiques et capteurs sont ensuite recalculés. Les apps ne renverront pas ces trajets, sauf si tu y choisis « Envoyer quand même ».",
+        "data": {
+          "bestaetigen": "Oui, supprimer définitivement"
+        }
+      },
+      "handy_entfernen": {
+        "title": "Retirer un téléphone",
+        "description": "Pour les téléphones qui n’envoient plus. Le téléphone disparaît de la liste des appareils. Sans « Supprimer aussi les trajets », ses trajets restent sous l’ancien nom de conducteur. S’il envoie de nouveau, il réapparaît.",
+        "data": {
+          "handy": "Téléphone",
+          "fahrten_loeschen": "Supprimer aussi les trajets",
+          "bestaetigen": "Oui, retirer le téléphone"
+        }
+      }
+    },
+    "error": {
+      "auswahl_leer": "Choisis au moins un champ. Tout supprimer n’est possible qu’avec le bouton « Supprimer toutes les données de trajet ».",
+      "auswahl_zeitraum": "Période invalide : « Au » est avant « Du » ou une date est invalide.",
+      "auswahl_kategorie": "Catégorie inconnue.",
+      "auswahl_handy": "Numéro de téléphone invalide.",
+      "keine_treffer": "Aucun trajet ne correspond à cette sélection. Rien n’a été supprimé.",
+      "nicht_bestaetigt": "Coche la case pour confirmer.",
+      "handy_unbekannt": "Ce téléphone n’existe plus."
+    },
+    "abort": {
+      "geloescht": "{fahrten} trajets supprimés (dont {spuren} avec historique des positions).",
+      "handy_entfernt": "Téléphone retiré, {fahrten} trajets supprimés.",
+      "keine_handys": "Aucun téléphone n’est appairé."
+    }
+  },
+  "selector": {
+    "aufbewahrung": {
+      "options": {
+        "0": "Illimitée",
+        "1": "1 an",
+        "3": "3 ans",
+        "10": "10 ans"
+      }
+    },
+    "kategorie": {
+      "options": {
+        "business": "Professionnel",
+        "commute": "Domicile-travail",
+        "personal": "Privé",
+        "open": "À classer"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "km_jahr": {
+        "name": "km année"
+      },
+      "km_jahr_dienstlich": {
+        "name": "km année professionnel"
+      },
+      "km_jahr_arbeitsweg": {
+        "name": "km année domicile-travail"
+      },
+      "km_jahr_privat": {
+        "name": "km année privé"
+      },
+      "km_monat": {
+        "name": "km mois"
+      },
+      "fahrten_jahr": {
+        "name": "Trajets année"
+      },
+      "anteil_dienstlich": {
+        "name": "Part professionnelle"
+      },
+      "zweck_offen": {
+        "name": "Motif à compléter"
+      },
+      "arbeitstage_jahr": {
+        "name": "Jours travaillés année"
+      },
+      "letzte_fahrt": {
+        "name": "Dernier trajet"
+      },
+      "entfernungskilometer_jahr": {
+        "name": "km distance domicile-travail année"
+      },
+      "geraete": {
+        "name": "Appareils appairés"
+      },
+      "km_jahr_offen": {
+        "name": "km année à classer"
+      },
+      "letzter_empfang": {
+        "name": "Dernière réception"
+      },
+      "fahrten_gespeichert": {
+        "name": "Trajets enregistrés"
+      },
+      "fahrer": {
+        "name": "Conducteurs"
+      }
+    },
+    "image": {
+      "kopplungscode": {
+        "name": "Code d’appairage"
+      }
+    },
+    "switch": {
+      "spuren": {
+        "name": "Enregistrer l’historique des positions"
+      },
+      "orte": {
+        "name": "Classement des lieux"
+      }
+    },
+    "select": {
+      "aufbewahrung": {
+        "name": "Conservation",
+        "state": {
+          "0": "Illimitée",
+          "1": "1 an",
+          "3": "3 ans",
+          "10": "10 ans"
+        }
+      },
+      "fahrer_filter": {
+        "name": "Filtre conducteur",
+        "state": {
+          "alle": "Tous"
+        }
+      }
+    },
+    "button": {
+      "alle_daten_loeschen": {
+        "name": "Supprimer toutes les données de trajet"
+      }
+    }
+  },
+  "services": {
+    "daten_loeschen": {
+      "name": "Supprimer des données",
+      "description": "Supprime des trajets par conducteur, téléphone, véhicule, période et catégorie (combinables, au moins un champ). Réponse : nombre de trajets supprimés.",
+      "fields": {
+        "fahrer": {
+          "name": "Conducteur",
+          "description": "Nom comme dans le filtre conducteur."
+        },
+        "handy": {
+          "name": "Téléphone",
+          "description": "Numéro du téléphone dans la liste des appareils (« Téléphone 2 » = 2)."
+        },
+        "fahrzeug": {
+          "name": "Véhicule",
+          "description": "Nom ou immatriculation ; « Standardfahrzeug » pour les trajets sans véhicule."
+        },
+        "von": {
+          "name": "Du",
+          "description": "Trajets commençant ce jour-là ou après."
+        },
+        "bis": {
+          "name": "Au",
+          "description": "Trajets commençant ce jour-là ou avant."
+        },
+        "kategorie": {
+          "name": "Catégorie",
+          "description": "Une ou plusieurs catégories."
+        }
+      }
+    },
+    "handy_entfernen": {
+      "name": "Retirer un téléphone",
+      "description": "Retire de la liste des appareils un téléphone qui n’envoie plus ; son conducteur disparaît s’il ne reste aucun trajet.",
+      "fields": {
+        "handy": {
+          "name": "Téléphone",
+          "description": "Numéro du téléphone (« Téléphone 2 » = 2)."
+        },
+        "fahrten_loeschen": {
+          "name": "Supprimer aussi les trajets",
+          "description": "Désactivé : les trajets restent sous l’ancien nom de conducteur."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auswahl_leer": {
+      "message": "Choisis au moins un champ. Tout supprimer n’est possible qu’avec le bouton « Supprimer toutes les données de trajet »."
+    },
+    "auswahl_zeitraum": {
+      "message": "Période invalide : « Au » est avant « Du » ou une date est invalide."
+    },
+    "auswahl_kategorie": {
+      "message": "Catégorie inconnue."
+    },
+    "auswahl_handy": {
+      "message": "Numéro de téléphone invalide."
+    },
+    "handy_unbekannt": {
+      "message": "Aucun téléphone avec le numéro {handy}."
+    },
+    "nicht_bereit": {
+      "message": "Fahrtenbuch Easy n’est pas chargé."
+    }
+  }
+}

@@ -34,6 +34,7 @@ MAX_TEXT = 500
 MAX_ID = 200
 MAX_SPURPUNKTE = 20_000
 MAX_FAHRER = 40  # Zeichen des Fahrernamens (Feld `driver`, ab 0.5.0)
+MAX_LOESCHLISTE = 5000  # gemerkte in HA geloeschte Fahrt-IDs je Geraet (PROTOKOLL.md §7, ab 0.6.0)
 FILTER_ALLE = "alle"  # Option des Fahrer-Filters fuer alle Fahrer
 
 KATEGORIEN = ("business", "commute", "personal", "open")
@@ -47,5 +48,9 @@ STATISTIKEN = {
     "km_privat": "personal",
     "km_offen": "open",
 }
+
+# Aktionen (ab 0.6.0)
+DIENST_DATEN_LOESCHEN = "daten_loeschen"
+DIENST_HANDY_ENTFERNEN = "handy_entfernen"
 
 SIGNAL_AKTUALISIERT = f"{DOMAIN}_aktualisiert_{{}}"

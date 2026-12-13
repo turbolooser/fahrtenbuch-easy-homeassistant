@@ -10,7 +10,9 @@ from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_WEBHOOK_ID, DOMAIN, NAME
 from .dashboard import async_dashboard_anlegen, async_dashboard_entfernen
@@ -19,10 +21,19 @@ from .laufzeit import Fahrtenbuch
 from .statistik import async_statistik_loeschen
 from .store import FahrtenSpeicher
 from .empfang import async_empfangen
+from .services import async_dienste_anmelden
 
 PLATFORMS = [Platform.SENSOR, Platform.IMAGE, Platform.SWITCH, Platform.SELECT, Platform.BUTTON]
 
 type FahrtenbuchEntry = ConfigEntry[Fahrtenbuch]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Aktionen daten_loeschen und handy_entfernen (ab 0.6.0)."""
+    async_dienste_anmelden(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FahrtenbuchEntry) -> bool:

@@ -56,6 +56,9 @@ class Sendung:
     tracks: bool | None = None
     # Fahrername (PROTOKOLL.md §2, ab 0.5.0): None = nicht gesendet (unveraendert), "" = kein Name
     driver: str | None = None
+    # Abmelde-Nachricht (PROTOKOLL.md §6, ab 0.6.0): nur echtes `true` zaehlt
+    unpair: bool = False
+    delete_trips: bool = False
 
 
 def signatur(key: bytes, body: bytes) -> str:
@@ -153,7 +156,12 @@ def pruefe_body(key: bytes, body: bytes, kopf: str | None, jetzt_ms: int) -> Sen
     sendung = Sendung(
         device=device, app=app[:MAX_TEXT], full=full, deleted=deleted, ids=ids, tracks=_einstellung_spuren(daten),
         driver=bereinige_fahrer(daten.get("driver")),
+        unpair=daten.get("unpair") is True,
+        delete_trips=daten.get("delete_trips") is True,
     )
+    if sendung.unpair:
+        # Abmelden: Fahrten derselben Anfrage zaehlen nicht (PROTOKOLL.md §6)
+        return sendung
     for roh in trips:
         fahrt, grund = pruefe_fahrt(roh, jetzt_ms)
         if fahrt is None:
@@ -214,6 +222,9 @@ def pruefe_fahrt(roh: Any, jetzt_ms: int) -> tuple[dict[str, Any] | None, str]:
         if not isinstance(wert, bool):
             return None, f"bad_{name}"
         fahrt[name] = wert
+    if roh.get("force") is True:
+        # "trotzdem senden": Fahrt steht auf der Loesch-Liste und soll zurueck (PROTOKOLL.md §7)
+        fahrt["force"] = True
     if "track" in roh and roh["track"] is not None:
         spur = pruefe_spur(roh["track"])
         if spur is None:

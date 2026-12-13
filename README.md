@@ -118,11 +118,54 @@ Im Dashboard unter **Einstellungen** (oder Einstellungen → Geräte & Dienste �
   als Schalter und Auswahl (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
   `select.fahrtenbuch_easy_aufbewahrung`).
 - **Alle Fahrtdaten löschen** (`button.fahrtenbuch_easy_alle_daten_loeschen`, mit Rückfrage): löscht alle
-  Fahrten, Spuren und die Kilometer-Statistik dieser Integration. Die Kopplung bleibt; die App sendet danach
-  von selbst alle Fahrten neu.
+  Fahrten, Spuren, gekoppelten Handys samt Fahrernamen und die Kilometer-Statistik dieser Integration. Die
+  Kopplung (QR-Code) bleibt; jede App sendet danach von selbst alle Fahrten neu und taucht wieder auf.
 - Einen Export gibt es bewusst nicht.
 
+## Daten gezielt löschen und Handys entfernen
+
+Einstellungen → Geräte & Dienste → Fahrtenbuch Easy → **Konfigurieren** öffnet ein Menü:
+
+- **Einstellungen**: Standortverlauf, Orte-Rangliste, Aufbewahrung.
+- **Daten löschen**: Auswahl nach Fahrer, Handy, Fahrzeug (zusammengefasst wie im Reiter Fahrzeuge, auch
+  „Standardfahrzeug“), Zeitraum von/bis und Kategorie, beliebig kombiniert (alle Felder müssen passen,
+  mindestens eines ist Pflicht). Danach eine Vorschau „Es werden N Fahrten (davon M mit Standortverlauf)
+  gelöscht“ mit Pflicht-Haken. Statistik und Sensoren werden neu berechnet. Die Apps senden diese Fahrten nicht
+  erneut (außer „Trotzdem senden“ in der App).
+- **Handy entfernen**: für Handys, die nicht mehr senden; wahlweise mit ihren Fahrten. Ohne Fahrten
+  verschwindet der Fahrer aus Filter und Dashboard.
+
+Dasselbe als Aktionen für Automationen und Skripte:
+
+```yaml
+action: fahrtenbuch_easy.daten_loeschen
+data:
+  fahrer: Anna            # auch Liste; Name wie im Fahrer-Filter
+  fahrzeug: B-XY 123      # Name oder Kennzeichen, auch Liste
+  von: "2026-01-01"       # Fahrtbeginn ab (einschließlich)
+  bis: "2026-03-31"       # Fahrtbeginn bis (einschließlich)
+  kategorie: [personal]   # business, commute, personal, open
+  # handy: 2              # Nummer aus der Geräteliste („Gerät 2“)
+```
+
+Ohne Feld lehnt die Aktion ab, damit nie versehentlich alles gelöscht wird. Antwort: `fahrten`, `spuren`.
+`fahrtenbuch_easy.handy_entfernen` nimmt `handy` (Nummer) und `fahrten_loeschen` (Standard `false`).
+
+Trennt man in der App (ab der App-Version mit Abmelden) die Verbindung, fragt sie, ob die Fahrten dieses
+Handys in Home Assistant gelöscht werden sollen, und meldet das Handy hier ab.
+
 ## Änderungen
+
+### 0.6.0
+
+- **Daten gezielt löschen** (Konfigurieren → Daten löschen, Aktion `fahrtenbuch_easy.daten_loeschen`): nach
+  Fahrer, Handy, Fahrzeug, Zeitraum und Kategorie, mit Vorschau und Pflicht-Haken.
+- **Handy entfernen** (Konfigurieren → Handy entfernen, Aktion `fahrtenbuch_easy.handy_entfernen`).
+- **Abmelden aus der App**: trennt die App, wird das Handy entfernt, auf Wunsch mit seinen Fahrten.
+- **Alle Fahrtdaten löschen** entfernt jetzt auch die Handys und ihre Fahrer; wer danach sendet, erscheint neu.
+  Vorher blieb der Fahrer eines getrennten Handys stehen.
+- „Handy 1“, „Handy 2“ … behalten ihre Nummer, wenn ein anderes Handy entfernt wird.
+- Übersetzungen neu: Spanisch, Französisch, Italienisch, Portugiesisch (Brasilien).
 
 ### 0.5.0
 
@@ -270,10 +313,43 @@ code can submit trips; to re-pair, delete and re-add the integration.
 In the dashboard tab **Settings**: paired devices (app version, last receipt, trips), the pairing code, the
 options as entities (`switch.fahrtenbuch_easy_spuren`, `switch.fahrtenbuch_easy_orte`,
 `select.fahrtenbuch_easy_aufbewahrung`) and **Delete all trip data**
-(`button.fahrtenbuch_easy_alle_daten_loeschen`, with confirmation; the pairing stays and the app resends
-everything). There is deliberately no export.
+(`button.fahrtenbuch_easy_alle_daten_loeschen`, with confirmation; removes trips, tracks, paired phones and
+their driver names; the pairing stays and every app resends everything and reappears). There is deliberately
+no export.
+
+## Delete data selectively and remove phones
+
+Settings → Devices & services → Fahrtenbuch Easy → **Configure** opens a menu: **Settings**; **Delete data**
+(by driver, phone, vehicle, period and category, combinable, at least one field; then a preview “N trips (M
+with location history) will be deleted” with a required checkbox); **Remove phone** (for phones that no
+longer send, optionally with their trips). The same as actions:
+
+```yaml
+action: fahrtenbuch_easy.daten_loeschen
+data:
+  fahrer: Anna
+  fahrzeug: B-XY 123
+  von: "2026-01-01"
+  bis: "2026-03-31"
+  kategorie: [personal]
+```
+
+Without any field the action is rejected. `fahrtenbuch_easy.handy_entfernen` takes `handy` (number) and
+`fahrten_loeschen`. Apps do not resend selectively deleted trips (unless “Send anyway”). When you disconnect in
+the app, it asks whether to delete this phone's trips in Home Assistant and unregisters the phone.
 
 ## Changelog
+
+### 0.6.0
+
+- **Delete data selectively** (Configure → Delete data, action `fahrtenbuch_easy.daten_loeschen`) by driver,
+  phone, vehicle, period and category, with preview and required confirmation.
+- **Remove phone** (Configure → Remove phone, action `fahrtenbuch_easy.handy_entfernen`).
+- **Unpair from the app**: disconnecting removes the phone, optionally with its trips.
+- **Delete all trip data** now also removes the phones and their drivers; whoever sends afterwards reappears.
+  Before, the driver of a disconnected phone stayed.
+- “Handy 1”, “Handy 2” … keep their number when another phone is removed.
+- New translations: Spanish, French, Italian, Portuguese (Brazil).
 
 ### 0.5.0
 

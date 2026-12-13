@@ -14,7 +14,16 @@
   "options": {
     "step": {
       "init": {
-        "title": "Fahrtenbuch Easy: Optionen",
+        "title": "Fahrtenbuch Easy",
+        "description": "Alle Daten bleiben in deiner Home-Assistant-Instanz.",
+        "menu_options": {
+          "einstellungen": "Einstellungen",
+          "daten_loeschen": "Daten löschen",
+          "handy_entfernen": "Handy entfernen"
+        }
+      },
+      "einstellungen": {
+        "title": "Fahrtenbuch Easy: Einstellungen",
         "description": "Alle Daten bleiben in deiner Home-Assistant-Instanz.",
         "data": {
           "spuren": "Standortverlauf speichern (GPS-Punkte jeder Fahrt)",
@@ -22,11 +31,58 @@
           "aufbewahrung": "Aufbewahrung"
         },
         "data_description": {
-          "spuren": "Standard aus. Beim Ausschalten werden der gespeicherte Standortverlauf gelöscht.",
+          "spuren": "Standard aus. Beim Ausschalten wird der gespeicherte Standortverlauf gelöscht.",
           "orte": "Häufigste Ziele des Jahres als Attribut am Sensor „km Jahr“.",
           "aufbewahrung": "Ältere Fahrten werden automatisch gelöscht."
         }
+      },
+      "daten_loeschen": {
+        "title": "Daten löschen: Auswahl",
+        "description": "Wähle aus, welche Fahrten gelöscht werden. Felder lassen sich kombinieren (alle müssen passen); leere Felder schränken nicht ein. Mindestens ein Feld ist Pflicht. Im nächsten Schritt siehst du, wie viele Fahrten betroffen sind.",
+        "data": {
+          "fahrer": "Fahrer",
+          "handy": "Handy",
+          "fahrzeug": "Fahrzeug",
+          "von": "Von (Datum)",
+          "bis": "Bis (Datum)",
+          "kategorie": "Kategorie"
+        },
+        "data_description": {
+          "fahrzeug": "Zusammengefasst wie im Dashboard: gleicher Name oder gleiches Kennzeichen ist dasselbe Fahrzeug.",
+          "von": "Fahrtbeginn ab diesem Tag (einschließlich).",
+          "bis": "Fahrtbeginn bis zu diesem Tag (einschließlich)."
+        }
+      },
+      "daten_loeschen_vorschau": {
+        "title": "Daten löschen: Vorschau",
+        "description": "Es werden **{fahrten} Fahrten** (davon {spuren} mit Standortverlauf) gelöscht.\n\nAuswahl: {auswahl}\n\nStatistik und Sensoren werden danach neu berechnet. Die Apps senden diese Fahrten nicht erneut, außer du wählst dort „Trotzdem senden“.",
+        "data": {
+          "bestaetigen": "Ja, endgültig löschen"
+        }
+      },
+      "handy_entfernen": {
+        "title": "Handy entfernen",
+        "description": "Für Handys, die nicht mehr senden. Das Handy verschwindet aus der Geräteliste. Ohne „Fahrten mit löschen“ bleiben seine Fahrten unter dem bisherigen Fahrernamen erhalten. Sendet das Handy wieder, taucht es neu auf.",
+        "data": {
+          "handy": "Handy",
+          "fahrten_loeschen": "Fahrten mit löschen",
+          "bestaetigen": "Ja, Handy entfernen"
+        }
       }
+    },
+    "error": {
+      "auswahl_leer": "Bitte mindestens ein Feld wählen. Alles löschen geht nur mit dem Knopf „Alle Fahrtdaten löschen“.",
+      "auswahl_zeitraum": "Zeitraum ungültig: „Bis“ liegt vor „Von“ oder ein Datum ist ungültig.",
+      "auswahl_kategorie": "Unbekannte Kategorie.",
+      "auswahl_handy": "Ungültige Handy-Nummer.",
+      "keine_treffer": "Keine Fahrt passt zu dieser Auswahl. Es wurde nichts gelöscht.",
+      "nicht_bestaetigt": "Bitte den Haken setzen, um zu bestätigen.",
+      "handy_unbekannt": "Dieses Handy gibt es nicht mehr."
+    },
+    "abort": {
+      "geloescht": "{fahrten} Fahrten gelöscht (davon {spuren} mit Standortverlauf).",
+      "handy_entfernt": "Handy entfernt, {fahrten} Fahrten gelöscht.",
+      "keine_handys": "Es ist kein Handy gekoppelt."
     }
   },
   "selector": {
@@ -36,6 +92,14 @@
         "1": "1 Jahr",
         "3": "3 Jahre",
         "10": "10 Jahre"
+      }
+    },
+    "kategorie": {
+      "options": {
+        "business": "Beruflich",
+        "commute": "Arbeitsweg",
+        "personal": "Privat",
+        "open": "Offen"
       }
     }
   },
@@ -124,6 +188,72 @@
       "alle_daten_loeschen": {
         "name": "Alle Fahrtdaten löschen"
       }
+    }
+  },
+  "services": {
+    "daten_loeschen": {
+      "name": "Daten löschen",
+      "description": "Löscht Fahrten nach Fahrer, Handy, Fahrzeug, Zeitraum und Kategorie (kombinierbar, mindestens ein Feld). Antwort: Zahl der gelöschten Fahrten.",
+      "fields": {
+        "fahrer": {
+          "name": "Fahrer",
+          "description": "Name wie im Fahrer-Filter."
+        },
+        "handy": {
+          "name": "Handy",
+          "description": "Nummer des Handys („Handy 2“ = 2), siehe Geräteliste."
+        },
+        "fahrzeug": {
+          "name": "Fahrzeug",
+          "description": "Name oder Kennzeichen; „Standardfahrzeug“ für Fahrten ohne Fahrzeug."
+        },
+        "von": {
+          "name": "Von",
+          "description": "Fahrtbeginn ab diesem Tag."
+        },
+        "bis": {
+          "name": "Bis",
+          "description": "Fahrtbeginn bis zu diesem Tag."
+        },
+        "kategorie": {
+          "name": "Kategorie",
+          "description": "Eine oder mehrere Kategorien."
+        }
+      }
+    },
+    "handy_entfernen": {
+      "name": "Handy entfernen",
+      "description": "Entfernt ein Handy, das nicht mehr sendet, aus der Geräteliste; sein Fahrer verschwindet, wenn keine Fahrten bleiben.",
+      "fields": {
+        "handy": {
+          "name": "Handy",
+          "description": "Nummer des Handys („Handy 2“ = 2)."
+        },
+        "fahrten_loeschen": {
+          "name": "Fahrten mit löschen",
+          "description": "Aus: Fahrten bleiben unter dem bisherigen Fahrernamen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auswahl_leer": {
+      "message": "Bitte mindestens ein Feld wählen. Alles löschen geht nur mit dem Knopf „Alle Fahrtdaten löschen“."
+    },
+    "auswahl_zeitraum": {
+      "message": "Zeitraum ungültig: „Bis“ liegt vor „Von“ oder ein Datum ist ungültig."
+    },
+    "auswahl_kategorie": {
+      "message": "Unbekannte Kategorie."
+    },
+    "auswahl_handy": {
+      "message": "Ungültige Handy-Nummer."
+    },
+    "handy_unbekannt": {
+      "message": "Kein Handy mit der Nummer {handy}."
+    },
+    "nicht_bereit": {
+      "message": "Fahrtenbuch Easy ist nicht geladen."
     }
   }
 }

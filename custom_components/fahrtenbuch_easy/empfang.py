@@ -44,18 +44,35 @@ async def async_empfangen(
             _LOGGER.debug("Sendung abgelehnt: %s (%s)", fehler.grund, fehler.status)
             return _antwort(fehler.status, {"ok": False, "error": fehler.grund})
 
+        if sendung.unpair:
+            # Abmelde-Nachricht (PROTOKOLL.md §6): danach vergisst die App den Webhook
+            await fahrtenbuch.async_abmelden(sendung.device, sendung.delete_trips, jetzt_ms)
+            return _antwort(
+                200,
+                {
+                    "ok": True,
+                    "unpaired": True,
+                    "stored": 0,
+                    "rejected": [],
+                    "tracks": fahrtenbuch.spuren_an,
+                    "name": hass.config.location_name,
+                    "epoch": fahrtenbuch.speicher.epoch,
+                },
+            )
+
         spuren_an = await fahrtenbuch.async_sendung_uebernehmen(sendung, jetzt_ms)
-        return _antwort(
-            200,
-            {
-                "ok": True,
-                "stored": len(sendung.trips),
-                "rejected": sendung.rejected,
-                "tracks": spuren_an,
-                "name": hass.config.location_name,
-                "epoch": fahrtenbuch.speicher.epoch,
-            },
-        )
+        inhalt = {
+            "ok": True,
+            "stored": len(sendung.trips),
+            "rejected": sendung.rejected,
+            "tracks": spuren_an,
+            "name": hass.config.location_name,
+            "epoch": fahrtenbuch.speicher.epoch,
+        }
+        # Loesch-Liste (PROTOKOLL.md §7): fehlt das Feld, ist sie leer
+        if geloescht := fahrtenbuch.speicher.loeschliste(sendung.device):
+            inhalt["deleted_in_ha"] = geloescht
+        return _antwort(200, inhalt)
     except Exception:  # noqa: BLE001 - nie eine Ausnahme nach aussen
         _LOGGER.exception("Fehler beim Empfang einer Fahrtenbuch-Sendung")
         return _antwort(500, {"ok": False, "error": "internal"})

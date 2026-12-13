@@ -14,7 +14,16 @@
   "options": {
     "step": {
       "init": {
-        "title": "Fahrtenbuch Easy: options",
+        "title": "Fahrtenbuch Easy",
+        "description": "All data stays in your own Home Assistant instance.",
+        "menu_options": {
+          "einstellungen": "Settings",
+          "daten_loeschen": "Delete data",
+          "handy_entfernen": "Remove phone"
+        }
+      },
+      "einstellungen": {
+        "title": "Fahrtenbuch Easy: settings",
         "description": "All data stays in your own Home Assistant instance.",
         "data": {
           "spuren": "Store location history (GPS points of each trip)",
@@ -26,7 +35,54 @@
           "orte": "Most frequent destinations of the year as an attribute of the “km year” sensor.",
           "aufbewahrung": "Older trips are deleted automatically."
         }
+      },
+      "daten_loeschen": {
+        "title": "Delete data: selection",
+        "description": "Choose which trips to delete. Fields can be combined (all must match); empty fields do not restrict. At least one field is required. The next step shows how many trips are affected.",
+        "data": {
+          "fahrer": "Driver",
+          "handy": "Phone",
+          "fahrzeug": "Vehicle",
+          "von": "From (date)",
+          "bis": "To (date)",
+          "kategorie": "Category"
+        },
+        "data_description": {
+          "fahrzeug": "Grouped as in the dashboard: same name or same licence plate is the same vehicle.",
+          "von": "Trips starting on or after this day.",
+          "bis": "Trips starting on or before this day."
+        }
+      },
+      "daten_loeschen_vorschau": {
+        "title": "Delete data: preview",
+        "description": "**{fahrten} trips** ({spuren} of them with location history) will be deleted.\n\nSelection: {auswahl}\n\nStatistics and sensors are recalculated afterwards. The apps will not send these trips again unless you choose “Send anyway” there.",
+        "data": {
+          "bestaetigen": "Yes, delete permanently"
+        }
+      },
+      "handy_entfernen": {
+        "title": "Remove phone",
+        "description": "For phones that no longer send. The phone disappears from the device list. Without “Also delete trips” its trips stay under the previous driver name. If the phone sends again, it reappears.",
+        "data": {
+          "handy": "Phone",
+          "fahrten_loeschen": "Also delete trips",
+          "bestaetigen": "Yes, remove phone"
+        }
       }
+    },
+    "error": {
+      "auswahl_leer": "Please choose at least one field. Deleting everything is only possible with the button “Delete all trip data”.",
+      "auswahl_zeitraum": "Invalid period: “To” is before “From” or a date is invalid.",
+      "auswahl_kategorie": "Unknown category.",
+      "auswahl_handy": "Invalid phone number.",
+      "keine_treffer": "No trip matches this selection. Nothing was deleted.",
+      "nicht_bestaetigt": "Please tick the box to confirm.",
+      "handy_unbekannt": "This phone no longer exists."
+    },
+    "abort": {
+      "geloescht": "{fahrten} trips deleted ({spuren} of them with location history).",
+      "handy_entfernt": "Phone removed, {fahrten} trips deleted.",
+      "keine_handys": "No phone is paired."
     }
   },
   "selector": {
@@ -36,6 +92,14 @@
         "1": "1 year",
         "3": "3 years",
         "10": "10 years"
+      }
+    },
+    "kategorie": {
+      "options": {
+        "business": "Business",
+        "commute": "Commute",
+        "personal": "Private",
+        "open": "Open"
       }
     }
   },
@@ -124,6 +188,72 @@
       "alle_daten_loeschen": {
         "name": "Delete all trip data"
       }
+    }
+  },
+  "services": {
+    "daten_loeschen": {
+      "name": "Delete data",
+      "description": "Deletes trips by driver, phone, vehicle, period and category (combinable, at least one field). Response: number of deleted trips.",
+      "fields": {
+        "fahrer": {
+          "name": "Driver",
+          "description": "Name as in the driver filter."
+        },
+        "handy": {
+          "name": "Phone",
+          "description": "Phone number in the device list (“Phone 2” = 2)."
+        },
+        "fahrzeug": {
+          "name": "Vehicle",
+          "description": "Name or licence plate; “Standardfahrzeug” for trips without a vehicle."
+        },
+        "von": {
+          "name": "From",
+          "description": "Trips starting on or after this day."
+        },
+        "bis": {
+          "name": "To",
+          "description": "Trips starting on or before this day."
+        },
+        "kategorie": {
+          "name": "Category",
+          "description": "One or more categories."
+        }
+      }
+    },
+    "handy_entfernen": {
+      "name": "Remove phone",
+      "description": "Removes a phone that no longer sends from the device list; its driver disappears if no trips remain.",
+      "fields": {
+        "handy": {
+          "name": "Phone",
+          "description": "Phone number (“Phone 2” = 2)."
+        },
+        "fahrten_loeschen": {
+          "name": "Also delete trips",
+          "description": "Off: trips stay under the previous driver name."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auswahl_leer": {
+      "message": "Please choose at least one field. Deleting everything is only possible with the button “Delete all trip data”."
+    },
+    "auswahl_zeitraum": {
+      "message": "Invalid period: “To” is before “From” or a date is invalid."
+    },
+    "auswahl_kategorie": {
+      "message": "Unknown category."
+    },
+    "auswahl_handy": {
+      "message": "Invalid phone number."
+    },
+    "handy_unbekannt": {
+      "message": "No phone with number {handy}."
+    },
+    "nicht_bereit": {
+      "message": "Fahrtenbuch Easy is not loaded."
     }
   }
 }

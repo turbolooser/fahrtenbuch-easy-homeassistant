@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura Fahrtenbuch Easy",
+        "description": "Non serve inserire nulla. L’integrazione crea una chiave, aggiunge la dashboard «Fahrtenbuch Easy» alla barra laterale e vi mostra il codice di abbinamento (entità immagine «Codice di abbinamento»). Scansiona questo codice QR nell’app Fahrtenbuch Easy in Impostazioni → Home Assistant."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Fahrtenbuch Easy è già configurato.",
+      "already_configured": "Fahrtenbuch Easy è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrtenbuch Easy",
+        "description": "Tutti i dati restano nella tua istanza di Home Assistant.",
+        "menu_options": {
+          "einstellungen": "Impostazioni",
+          "daten_loeschen": "Elimina dati",
+          "handy_entfernen": "Rimuovi telefono"
+        }
+      },
+      "einstellungen": {
+        "title": "Fahrtenbuch Easy: impostazioni",
+        "description": "Tutti i dati restano nella tua istanza di Home Assistant.",
+        "data": {
+          "spuren": "Salva cronologia delle posizioni (punti GPS di ogni viaggio)",
+          "orte": "Mostra classifica dei luoghi",
+          "aufbewahrung": "Conservazione"
+        },
+        "data_description": {
+          "spuren": "Disattivato per impostazione predefinita. Disattivandolo si elimina la cronologia delle posizioni salvata.",
+          "orte": "Destinazioni più frequenti dell’anno come attributo del sensore «km anno».",
+          "aufbewahrung": "I viaggi più vecchi vengono eliminati automaticamente."
+        }
+      },
+      "daten_loeschen": {
+        "title": "Elimina dati: selezione",
+        "description": "Scegli quali viaggi eliminare. I campi si possono combinare (devono corrispondere tutti); i campi vuoti non limitano. Serve almeno un campo. Nel passo successivo vedi quanti viaggi sono interessati.",
+        "data": {
+          "fahrer": "Conducente",
+          "handy": "Telefono",
+          "fahrzeug": "Veicolo",
+          "von": "Dal (data)",
+          "bis": "Al (data)",
+          "kategorie": "Categoria"
+        },
+        "data_description": {
+          "fahrzeug": "Raggruppato come nella dashboard: stesso nome o stessa targa è lo stesso veicolo.",
+          "von": "Viaggi che iniziano in questo giorno o dopo.",
+          "bis": "Viaggi che iniziano in questo giorno o prima."
+        }
+      },
+      "daten_loeschen_vorschau": {
+        "title": "Elimina dati: anteprima",
+        "description": "Verranno eliminati **{fahrten} viaggi** (di cui {spuren} con cronologia delle posizioni).\n\nSelezione: {auswahl}\n\nStatistiche e sensori vengono poi ricalcolati. Le app non invieranno di nuovo questi viaggi, a meno che tu non scelga lì «Invia comunque».",
+        "data": {
+          "bestaetigen": "Sì, elimina definitivamente"
+        }
+      },
+      "handy_entfernen": {
+        "title": "Rimuovi telefono",
+        "description": "Per i telefoni che non inviano più. Il telefono scompare dall’elenco dei dispositivi. Senza «Elimina anche i viaggi» i suoi viaggi restano con il nome del conducente precedente. Se il telefono invia di nuovo, ricompare.",
+        "data": {
+          "handy": "Telefono",
+          "fahrten_loeschen": "Elimina anche i viaggi",
+          "bestaetigen": "Sì, rimuovi telefono"
+        }
+      }
+    },
+    "error": {
+      "auswahl_leer": "Scegli almeno un campo. Eliminare tutto è possibile solo con il pulsante «Elimina tutti i dati dei viaggi».",
+      "auswahl_zeitraum": "Periodo non valido: «Al» è prima di «Dal» o una data non è valida.",
+      "auswahl_kategorie": "Categoria sconosciuta.",
+      "auswahl_handy": "Numero di telefono non valido.",
+      "keine_treffer": "Nessun viaggio corrisponde a questa selezione. Non è stato eliminato nulla.",
+      "nicht_bestaetigt": "Spunta la casella per confermare.",
+      "handy_unbekannt": "Questo telefono non esiste più."
+    },
+    "abort": {
+      "geloescht": "{fahrten} viaggi eliminati (di cui {spuren} con cronologia delle posizioni).",
+      "handy_entfernt": "Telefono rimosso, {fahrten} viaggi eliminati.",
+      "keine_handys": "Nessun telefono è abbinato."
+    }
+  },
+  "selector": {
+    "aufbewahrung": {
+      "options": {
+        "0": "Illimitata",
+        "1": "1 anno",
+        "3": "3 anni",
+        "10": "10 anni"
+      }
+    },
+    "kategorie": {
+      "options": {
+        "business": "Lavoro",
+        "commute": "Casa-lavoro",
+        "personal": "Privato",
+        "open": "Da classificare"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "km_jahr": {
+        "name": "km anno"
+      },
+      "km_jahr_dienstlich": {
+        "name": "km anno lavoro"
+      },
+      "km_jahr_arbeitsweg": {
+        "name": "km anno casa-lavoro"
+      },
+      "km_jahr_privat": {
+        "name": "km anno privato"
+      },
+      "km_monat": {
+        "name": "km mese"
+      },
+      "fahrten_jahr": {
+        "name": "Viaggi anno"
+      },
+      "anteil_dienstlich": {
+        "name": "Quota lavoro"
+      },
+      "zweck_offen": {
+        "name": "Scopo da indicare"
+      },
+      "arbeitstage_jahr": {
+        "name": "Giorni lavorativi anno"
+      },
+      "letzte_fahrt": {
+        "name": "Ultimo viaggio"
+      },
+      "entfernungskilometer_jahr": {
+        "name": "km distanza casa-lavoro anno"
+      },
+      "geraete": {
+        "name": "Dispositivi abbinati"
+      },
+      "km_jahr_offen": {
+        "name": "km anno da classificare"
+      },
+      "letzter_empfang": {
+        "name": "Ultima ricezione"
+      },
+      "fahrten_gespeichert": {
+        "name": "Viaggi salvati"
+      },
+      "fahrer": {
+        "name": "Conducenti"
+      }
+    },
+    "image": {
+      "kopplungscode": {
+        "name": "Codice di abbinamento"
+      }
+    },
+    "switch": {
+      "spuren": {
+        "name": "Salva cronologia delle posizioni"
+      },
+      "orte": {
+        "name": "Classifica dei luoghi"
+      }
+    },
+    "select": {
+      "aufbewahrung": {
+        "name": "Conservazione",
+        "state": {
+          "0": "Illimitata",
+          "1": "1 anno",
+          "3": "3 anni",
+          "10": "10 anni"
+        }
+      },
+      "fahrer_filter": {
+        "name": "Filtro conducente",
+        "state": {
+          "alle": "Tutti"
+        }
+      }
+    },
+    "button": {
+      "alle_daten_loeschen": {
+        "name": "Elimina tutti i dati dei viaggi"
+      }
+    }
+  },
+  "services": {
+    "daten_loeschen": {
+      "name": "Elimina dati",
+      "description": "Elimina viaggi per conducente, telefono, veicolo, periodo e categoria (combinabili, almeno un campo). Risposta: numero di viaggi eliminati.",
+      "fields": {
+        "fahrer": {
+          "name": "Conducente",
+          "description": "Nome come nel filtro conducente."
+        },
+        "handy": {
+          "name": "Telefono",
+          "description": "Numero del telefono nell’elenco dei dispositivi («Telefono 2» = 2)."
+        },
+        "fahrzeug": {
+          "name": "Veicolo",
+          "description": "Nome o targa; «Standardfahrzeug» per i viaggi senza veicolo."
+        },
+        "von": {
+          "name": "Dal",
+          "description": "Viaggi che iniziano in questo giorno o dopo."
+        },
+        "bis": {
+          "name": "Al",
+          "description": "Viaggi che iniziano in questo giorno o prima."
+        },
+        "kategorie": {
+          "name": "Categoria",
+          "description": "Una o più categorie."
+        }
+      }
+    },
+    "handy_entfernen": {
+      "name": "Rimuovi telefono",
+      "description": "Rimuove dall’elenco dei dispositivi un telefono che non invia più; il suo conducente scompare se non restano viaggi.",
+      "fields": {
+        "handy": {
+          "name": "Telefono",
+          "description": "Numero del telefono («Telefono 2» = 2)."
+        },
+        "fahrten_loeschen": {
+          "name": "Elimina anche i viaggi",
+          "description": "Disattivato: i viaggi restano con il nome del conducente precedente."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auswahl_leer": {
+      "message": "Scegli almeno un campo. Eliminare tutto è possibile solo con il pulsante «Elimina tutti i dati dei viaggi»."
+    },
+    "auswahl_zeitraum": {
+      "message": "Periodo non valido: «Al» è prima di «Dal» o una data non è valida."
+    },
+    "auswahl_kategorie": {
+      "message": "Categoria sconosciuta."
+    },
+    "auswahl_handy": {
+      "message": "Numero di telefono non valido."
+    },
+    "handy_unbekannt": {
+      "message": "Nessun telefono con il numero {handy}."
+    },
+    "nicht_bereit": {
+      "message": "Fahrtenbuch Easy non è caricato."
+    }
+  }
+}

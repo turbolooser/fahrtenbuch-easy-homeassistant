@@ -1,0 +1,259 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar Fahrtenbuch Easy",
+        "description": "No hace falta introducir nada. La integración crea una clave, añade el panel «Fahrtenbuch Easy» a la barra lateral y muestra allí el código de vinculación (entidad de imagen «Código de vinculación»). Escanea este código QR en la app Fahrtenbuch Easy en Ajustes → Home Assistant."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Fahrtenbuch Easy ya está configurado.",
+      "already_configured": "Fahrtenbuch Easy ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrtenbuch Easy",
+        "description": "Todos los datos se quedan en tu propia instancia de Home Assistant.",
+        "menu_options": {
+          "einstellungen": "Ajustes",
+          "daten_loeschen": "Eliminar datos",
+          "handy_entfernen": "Quitar móvil"
+        }
+      },
+      "einstellungen": {
+        "title": "Fahrtenbuch Easy: ajustes",
+        "description": "Todos los datos se quedan en tu propia instancia de Home Assistant.",
+        "data": {
+          "spuren": "Guardar historial de ubicaciones (puntos GPS de cada viaje)",
+          "orte": "Mostrar ranking de lugares",
+          "aufbewahrung": "Conservación"
+        },
+        "data_description": {
+          "spuren": "Desactivado por defecto. Al desactivarlo se elimina el historial de ubicaciones guardado.",
+          "orte": "Destinos más frecuentes del año como atributo del sensor «km año».",
+          "aufbewahrung": "Los viajes más antiguos se eliminan automáticamente."
+        }
+      },
+      "daten_loeschen": {
+        "title": "Eliminar datos: selección",
+        "description": "Elige qué viajes se eliminan. Los campos se pueden combinar (todos deben coincidir); los campos vacíos no limitan. Se requiere al menos un campo. En el siguiente paso verás cuántos viajes se ven afectados.",
+        "data": {
+          "fahrer": "Conductor",
+          "handy": "Móvil",
+          "fahrzeug": "Vehículo",
+          "von": "Desde (fecha)",
+          "bis": "Hasta (fecha)",
+          "kategorie": "Categoría"
+        },
+        "data_description": {
+          "fahrzeug": "Agrupado como en el panel: mismo nombre o misma matrícula es el mismo vehículo.",
+          "von": "Viajes que empiezan este día o después.",
+          "bis": "Viajes que empiezan este día o antes."
+        }
+      },
+      "daten_loeschen_vorschau": {
+        "title": "Eliminar datos: vista previa",
+        "description": "Se eliminarán **{fahrten} viajes** ({spuren} de ellos con historial de ubicaciones).\n\nSelección: {auswahl}\n\nDespués se recalculan las estadísticas y los sensores. Las apps no volverán a enviar estos viajes salvo que elijas allí «Enviar de todos modos».",
+        "data": {
+          "bestaetigen": "Sí, eliminar definitivamente"
+        }
+      },
+      "handy_entfernen": {
+        "title": "Quitar móvil",
+        "description": "Para móviles que ya no envían. El móvil desaparece de la lista de dispositivos. Sin «Eliminar también los viajes» sus viajes se conservan con el nombre de conductor anterior. Si el móvil vuelve a enviar, aparece de nuevo.",
+        "data": {
+          "handy": "Móvil",
+          "fahrten_loeschen": "Eliminar también los viajes",
+          "bestaetigen": "Sí, quitar móvil"
+        }
+      }
+    },
+    "error": {
+      "auswahl_leer": "Elige al menos un campo. Eliminar todo solo es posible con el botón «Eliminar todos los datos de viaje».",
+      "auswahl_zeitraum": "Periodo no válido: «Hasta» es anterior a «Desde» o una fecha no es válida.",
+      "auswahl_kategorie": "Categoría desconocida.",
+      "auswahl_handy": "Número de móvil no válido.",
+      "keine_treffer": "Ningún viaje coincide con esta selección. No se ha eliminado nada.",
+      "nicht_bestaetigt": "Marca la casilla para confirmar.",
+      "handy_unbekannt": "Este móvil ya no existe."
+    },
+    "abort": {
+      "geloescht": "{fahrten} viajes eliminados ({spuren} de ellos con historial de ubicaciones).",
+      "handy_entfernt": "Móvil quitado, {fahrten} viajes eliminados.",
+      "keine_handys": "No hay ningún móvil vinculado."
+    }
+  },
+  "selector": {
+    "aufbewahrung": {
+      "options": {
+        "0": "Ilimitada",
+        "1": "1 año",
+        "3": "3 años",
+        "10": "10 años"
+      }
+    },
+    "kategorie": {
+      "options": {
+        "business": "Profesional",
+        "commute": "Trayecto al trabajo",
+        "personal": "Privado",
+        "open": "Pendiente"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "km_jahr": {
+        "name": "km año"
+      },
+      "km_jahr_dienstlich": {
+        "name": "km año profesional"
+      },
+      "km_jahr_arbeitsweg": {
+        "name": "km año trayecto al trabajo"
+      },
+      "km_jahr_privat": {
+        "name": "km año privado"
+      },
+      "km_monat": {
+        "name": "km mes"
+      },
+      "fahrten_jahr": {
+        "name": "Viajes año"
+      },
+      "anteil_dienstlich": {
+        "name": "Proporción profesional"
+      },
+      "zweck_offen": {
+        "name": "Motivo pendiente"
+      },
+      "arbeitstage_jahr": {
+        "name": "Días laborables año"
+      },
+      "letzte_fahrt": {
+        "name": "Último viaje"
+      },
+      "entfernungskilometer_jahr": {
+        "name": "km de distancia al trabajo año"
+      },
+      "geraete": {
+        "name": "Dispositivos vinculados"
+      },
+      "km_jahr_offen": {
+        "name": "km año pendiente"
+      },
+      "letzter_empfang": {
+        "name": "Última recepción"
+      },
+      "fahrten_gespeichert": {
+        "name": "Viajes guardados"
+      },
+      "fahrer": {
+        "name": "Conductores"
+      }
+    },
+    "image": {
+      "kopplungscode": {
+        "name": "Código de vinculación"
+      }
+    },
+    "switch": {
+      "spuren": {
+        "name": "Guardar historial de ubicaciones"
+      },
+      "orte": {
+        "name": "Ranking de lugares"
+      }
+    },
+    "select": {
+      "aufbewahrung": {
+        "name": "Conservación",
+        "state": {
+          "0": "Ilimitada",
+          "1": "1 año",
+          "3": "3 años",
+          "10": "10 años"
+        }
+      },
+      "fahrer_filter": {
+        "name": "Filtro de conductor",
+        "state": {
+          "alle": "Todos"
+        }
+      }
+    },
+    "button": {
+      "alle_daten_loeschen": {
+        "name": "Eliminar todos los datos de viaje"
+      }
+    }
+  },
+  "services": {
+    "daten_loeschen": {
+      "name": "Eliminar datos",
+      "description": "Elimina viajes por conductor, móvil, vehículo, periodo y categoría (combinables, al menos un campo). Respuesta: número de viajes eliminados.",
+      "fields": {
+        "fahrer": {
+          "name": "Conductor",
+          "description": "Nombre como en el filtro de conductor."
+        },
+        "handy": {
+          "name": "Móvil",
+          "description": "Número del móvil en la lista de dispositivos («Móvil 2» = 2)."
+        },
+        "fahrzeug": {
+          "name": "Vehículo",
+          "description": "Nombre o matrícula; «Standardfahrzeug» para viajes sin vehículo."
+        },
+        "von": {
+          "name": "Desde",
+          "description": "Viajes que empiezan este día o después."
+        },
+        "bis": {
+          "name": "Hasta",
+          "description": "Viajes que empiezan este día o antes."
+        },
+        "kategorie": {
+          "name": "Categoría",
+          "description": "Una o varias categorías."
+        }
+      }
+    },
+    "handy_entfernen": {
+      "name": "Quitar móvil",
+      "description": "Quita de la lista de dispositivos un móvil que ya no envía; su conductor desaparece si no quedan viajes.",
+      "fields": {
+        "handy": {
+          "name": "Móvil",
+          "description": "Número del móvil («Móvil 2» = 2)."
+        },
+        "fahrten_loeschen": {
+          "name": "Eliminar también los viajes",
+          "description": "Desactivado: los viajes se conservan con el nombre de conductor anterior."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auswahl_leer": {
+      "message": "Elige al menos un campo. Eliminar todo solo es posible con el botón «Eliminar todos los datos de viaje»."
+    },
+    "auswahl_zeitraum": {
+      "message": "Periodo no válido: «Hasta» es anterior a «Desde» o una fecha no es válida."
+    },
+    "auswahl_kategorie": {
+      "message": "Categoría desconocida."
+    },
+    "auswahl_handy": {
+      "message": "Número de móvil no válido."
+    },
+    "handy_unbekannt": {
+      "message": "No hay ningún móvil con el número {handy}."
+    },
+    "nicht_bereit": {
+      "message": "Fahrtenbuch Easy no está cargado."
+    }
+  }
+}

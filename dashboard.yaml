@@ -351,7 +351,7 @@ views:
               Noch kein Gerät gekoppelt. Den Kopplungscode unten in der App unter Einstellungen > Home Assistant scannen.
               {%- else -%}
               {%- for g in geraete %}
-              📱 **{{ g.fahrer or g.geraet }}**{% if g.app %} · {{ g.app }}{% endif %}<br>{% if g.zuletzt %}zuletzt empfangen {{ as_timestamp(g.zuletzt) | timestamp_custom('%d.%m.%Y %H:%M') }}{% else %}noch nichts empfangen{% endif %} · {{ g.fahrten }} {{ 'Fahrt' if g.fahrten == 1 else 'Fahrten' }}
+              📱 **{{ g.fahrer or g.geraet }}** · {{ g.geraet }}{% if g.app %} · {{ g.app }}{% endif %}{% if g.abgemeldet %} · abgemeldet{% endif %}<br>{% if g.zuletzt %}zuletzt empfangen {{ as_timestamp(g.zuletzt) | timestamp_custom('%d.%m.%Y %H:%M') }}{% else %}noch nichts empfangen{% endif %} · {{ g.fahrten }} {{ 'Fahrt' if g.fahrten == 1 else 'Fahrten' }}
               {% endfor -%}
               {%- endif -%}
           - type: picture-entity
