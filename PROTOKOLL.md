@@ -46,6 +46,7 @@ Fahrt:
 - `full:true` (nach dem Koppeln): die Liste ist der vollständige Bestand dieses Geräts; die Integration
   entfernt Fahrten dieses Geräts, die fehlen. Versand in Teilen: höchstens 500 Fahrten je Anfrage, nur die
   letzte Anfrage eines Vollabgleichs trägt `full:true` und zusätzlich `"ids":[alle IDs]`.
+- `vehicle`: `""` für das Standardfahrzeug (App-intern `default`), andere Fahrzeug-IDs unverändert.
 - Stornierte Fahrten (Finanzamt-Modus) werden mit `cancelled:true` gesendet und nicht mitgezählt.
 
 - `plate` (Kennzeichen, optional, ab 0.5.0): nur, wenn es in der App schon zum Fahrzeug gehört. Die
@@ -114,3 +115,14 @@ Neustarts) und schickt sie in jeder Antwort mit.
 - Abwärtskompatibel: Alte Apps ohne `epoch` senden nach dem Löschen erst bei neuen oder geänderten Fahrten
   wieder (oder nach erneutem Koppeln); eine alte Integration ohne `epoch` löst nie einen Vollabgleich aus.
 - Die Integration bietet keinen Export und keinen Abruf der Fahrten; der Datenweg ist nur App → Home Assistant.
+
+## Testvektor
+
+Gleich in App (iOS `HomeAssistantTests.testSignatureVector`) und Integration:
+
+- Schlüssel: die 32 Bytes `00 01 02 … 1f` (Base64 `AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=`)
+- Body (genau diese Bytes, UTF-8, ohne Zeilenumbruch):
+  `{"v":1,"sent":1765497600000,"device":"test","app":"ios 1.2.0","full":false,"trips":[],"deleted":[]}`
+- Kopfzeile: `X-Fahrtenbuch-Signature: sha256=8473d0a8fbef7b2293145179e1602ab352b77ed13a0cc2fef877349335edb041`
+
+Gegenprobe: `python3 -c 'import hmac,hashlib;print(hmac.new(bytes(range(32)),b"<Body>",hashlib.sha256).hexdigest())'`
