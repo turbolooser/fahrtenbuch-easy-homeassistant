@@ -89,7 +89,13 @@ def auswerten(fahrten: list[dict[str, Any]], jetzt: datetime, mit_orten: bool) -
         if beginn.year != jetzt.year:
             continue
         a.km_jahr += fahrt["km"]
-        a.km_jahr_kategorie[fahrt["category"]] += fahrt["km"]
+        geschaeftlich = fahrt.get("businessKm")
+        if fahrt["category"] == "business" and geschaeftlich is not None:
+            # Mischfahrt: geschaeftlicher Teil zu business, Rest zu personal (Summe = km der Fahrt)
+            a.km_jahr_kategorie["business"] += geschaeftlich
+            a.km_jahr_kategorie["personal"] += fahrt["km"] - geschaeftlich
+        else:
+            a.km_jahr_kategorie[fahrt["category"]] += fahrt["km"]
         a.fahrten_jahr += 1
         if beginn.month == jetzt.month:
             a.km_monat += fahrt["km"]

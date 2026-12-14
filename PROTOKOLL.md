@@ -42,6 +42,10 @@ Fahrt:
      "category":"business|commute|personal|open","purpose":"","partner":"","vehicle":"","plate":"","from":"","to":"",
      "cancelled":false,"manual":false,"track":[[lat,lon,ms],...]}
 
+- `businessKm` (Mischfahrt, ab App 2.0): nur bei aufgeteilten Geschäftsfahrten, geschäftlicher Teil in km
+  (0,1-km-Schritte), der Rest der Fahrt ist privat. Fehlt das Feld, zählt die Fahrt ganz zu ihrer Kategorie; ein
+  unbrauchbarer Wert (Text, negativ, größer als `km`) wird ignoriert, die Fahrt nicht abgelehnt.
+
 - `track` nur, wenn die letzte Antwort `"tracks":true` meldete (Schalter „Standortverlauf speichern“ in der
   Integration, Standard aus). Sonst weglassen.
 - `full:true` (nach dem Koppeln): die Liste ist der vollständige Bestand dieses Geräts; die Integration

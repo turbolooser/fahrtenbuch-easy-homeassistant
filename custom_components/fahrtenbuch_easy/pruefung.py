@@ -206,6 +206,11 @@ def pruefe_fahrt(roh: Any, jetzt_ms: int) -> tuple[dict[str, Any] | None, str]:
         "km": float(km),
         "category": kategorie,
     }
+    # Mischfahrt (PROTOKOLL.md §2): geschaeftlicher Teil in km, nur bei business. Fehlt, Text, NaN, negativ oder
+    # groesser als km (+0,05 Rundung) → nicht aufgeteilt (die Fahrt zaehlt ganz), nie abgelehnt, nie erfunden.
+    geschaeftlich = roh.get("businessKm")
+    if kategorie == "business" and _ist_zahl(geschaeftlich) and 0 <= geschaeftlich <= km + 0.05:
+        fahrt["businessKm"] = float(min(geschaeftlich, km))
     for name in TEXTFELDER:
         wert = roh.get(name, "")
         if wert is None:

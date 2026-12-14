@@ -156,6 +156,11 @@ Handys in Home Assistant gelöscht werden sollen, und meldet das Handy hier ab.
 
 ## Änderungen
 
+### 0.6.3
+
+- Mischfahrten (ab App 2.0): eine aufgeteilte Geschäftsfahrt zählt mit ihrem geschäftlichen Teil als geschäftlich,
+  der Rest als privat (Feld `businessKm`). Ein unbrauchbarer Wert wird ignoriert, die Fahrt zählt dann ganz.
+
 ### 0.6.2
 
 - Neues Logo „Auto-Schleife“ als Markenbild (seit 14.12.2026 im Repo, kam ohne Versionssprung nicht als
@@ -349,6 +354,11 @@ Without any field the action is rejected. `fahrtenbuch_easy.handy_entfernen` tak
 the app, it asks whether to delete this phone's trips in Home Assistant and unregisters the phone.
 
 ## Changelog
+
+### 0.6.3
+
+- Mixed trips (app 2.0 and later): a split business trip counts its business part as business and the rest as
+  private (field `businessKm`). An unusable value is ignored and the whole trip counts as before.
 
 ### 0.6.2
 
