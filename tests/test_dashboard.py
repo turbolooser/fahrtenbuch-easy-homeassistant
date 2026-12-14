@@ -215,3 +215,19 @@ def test_markenbilder_am_richtigen_ort():
         breite = int.from_bytes(daten[16:20], "big")
         hoehe = int.from_bytes(daten[20:24], "big")
         assert (breite, hoehe) == (groesse, groesse)
+
+
+def test_kopplungscode_in_standardgroesse():
+    """QR-Code nie ueber die volle Breite (Thomas 14.12.2026: "so einen grossen QR-Code habe ich im Leben noch
+    nicht gesehen"): jede Abschnittskarte mit dem Kopplungscode belegt hoechstens die halbe Breite (6 von 12)."""
+    konfig = yaml.safe_load(DATEI.read_text(encoding="utf-8"))
+    gefunden = 0
+    for ansicht in konfig["views"]:
+        for abschnitt in ansicht.get("sections", []):
+            for karte in abschnitt.get("cards", []):
+                if "image.fahrtenbuch_easy_kopplungscode" not in yaml.safe_dump(karte):
+                    continue
+                gefunden += 1
+                spalten = (karte.get("grid_options") or {}).get("columns")
+                assert isinstance(spalten, int) and 3 <= spalten <= 6, (karte.get("type"), spalten)
+    assert gefunden == 2

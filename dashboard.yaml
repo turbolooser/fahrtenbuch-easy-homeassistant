@@ -14,6 +14,9 @@ views:
       - type: grid
         cards:
           - type: conditional
+            # QR-Code in Standardgroesse (halbe Abschnittsbreite, ca. 200 px), nicht ueber die volle Breite
+            grid_options:
+              columns: 6
             conditions:
               - condition: state
                 entity: sensor.fahrtenbuch_easy_geraete
@@ -360,7 +363,7 @@ views:
             show_state: false
             show_name: true
             grid_options:
-              columns: full
+              columns: 6
       - type: grid
         cards:
           - type: heading

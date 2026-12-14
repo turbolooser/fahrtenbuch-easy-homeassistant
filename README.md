@@ -156,6 +156,11 @@ Handys in Home Assistant gelöscht werden sollen, und meldet das Handy hier ab.
 
 ## Änderungen
 
+### 0.6.1
+
+- Der Kopplungscode (QR-Code) im Dashboard hat jetzt Standardgröße (halbe Abschnittsbreite, etwa 200 Pixel)
+  statt der vollen Bildschirmbreite.
+
 ### 0.6.0
 
 - **Daten gezielt löschen** (Konfigurieren → Daten löschen, Aktion `fahrtenbuch_easy.daten_loeschen`): nach
@@ -339,6 +344,11 @@ Without any field the action is rejected. `fahrtenbuch_easy.handy_entfernen` tak
 the app, it asks whether to delete this phone's trips in Home Assistant and unregisters the phone.
 
 ## Changelog
+
+### 0.6.1
+
+- The pairing code (QR code) on the dashboard now has a standard size (half a section, about 200 pixels)
+  instead of the full screen width.
 
 ### 0.6.0
 
