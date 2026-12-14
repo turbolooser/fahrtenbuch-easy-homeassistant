@@ -231,3 +231,23 @@ def test_kopplungscode_in_standardgroesse():
                 spalten = (karte.get("grid_options") or {}).get("columns")
                 assert isinstance(spalten, int) and 3 <= spalten <= 6, (karte.get("type"), spalten)
     assert gefunden == 2
+
+
+def test_versionsstand():
+    """Jede Aenderung an der ausgelieferten Integration braucht eine neue Version (sonst kein Update in HA;
+    14.12.2026: neues Logo kam ohne Versionssprung nie bei Thomas an). Pflege: tools/versionsstand.py."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(WURZEL / "tools"))
+    import versionsstand
+
+    stand = json.loads((WURZEL / "versionsstand.json").read_text(encoding="utf-8"))
+    aktuell = versionsstand.pruefsumme()
+    if aktuell != stand["sha256"]:
+        assert versionsstand.version() != stand["version"], (
+            "custom_components geaendert, Version im Manifest gleich: Version hochzaehlen, Changelog, "
+            "dann python3 tools/versionsstand.py schreiben"
+        )
+        raise AssertionError("neue Version, versionsstand.json fehlt: python3 tools/versionsstand.py schreiben")
+    assert versionsstand.version() == stand["version"], "versionsstand.json: python3 tools/versionsstand.py schreiben"

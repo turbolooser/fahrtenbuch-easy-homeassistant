@@ -156,6 +156,11 @@ Handys in Home Assistant gelöscht werden sollen, und meldet das Handy hier ab.
 
 ## Änderungen
 
+### 0.6.2
+
+- Neues Logo „Auto-Schleife“ als Markenbild (seit 14.12.2026 im Repo, kam ohne Versionssprung nicht als
+  Update an). Ein Test verhindert künftig Änderungen ohne neue Version.
+
 ### 0.6.1
 
 - Der Kopplungscode (QR-Code) im Dashboard hat jetzt Standardgröße (halbe Abschnittsbreite, etwa 200 Pixel)
@@ -344,6 +349,11 @@ Without any field the action is rejected. `fahrtenbuch_easy.handy_entfernen` tak
 the app, it asks whether to delete this phone's trips in Home Assistant and unregisters the phone.
 
 ## Changelog
+
+### 0.6.2
+
+- New logo (“Auto-Schleife”) as brand image (in the repository since 14 Dec 2026, but it never arrived as
+  an update without a version bump). A test now blocks changes without a new version.
 
 ### 0.6.1
 
